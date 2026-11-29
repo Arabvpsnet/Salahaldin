@@ -1,0 +1,26 @@
+name: Resolve audited PHP dependency lock
+on:
+  push:
+    branches: [fix/resolve-php-lock-20261129]
+permissions:
+  contents: read
+jobs:
+  dependencies:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, gd, zip, pdo_mysql, bcmath, sqlite3, pdo_sqlite
+          tools: composer:v2
+      - run: composer update symfony/http-kernel symfony/mailer symfony/routing --with-all-dependencies --minimal-changes --no-interaction --no-scripts --no-plugins
+      - run: composer audit --locked && composer validate --no-check-publish
+      - uses: actions/upload-artifact@v7
+        with:
+          name: audited-composer-lock
+          path: server/composer.lock
+      - run: php artisan test --stop-on-failure
