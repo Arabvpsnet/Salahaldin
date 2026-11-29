@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.50.1'
+          flutter-version: '3.47.9'
           channel: stable
       - run: flutter pub add geocoding:^5.0.1 intl:^0.20.3 permission_handler:^13.0.2 google_fonts:^9.0.0 cached_network_image:^4.0.7 sign_in_with_apple:^8.2.0 sqflite:^2.4.6 in_app_update:^5.0.0 flutter_local_notifications:^18.0.1 shimmer:^4.0.0
       - uses: actions/upload-artifact@v7
