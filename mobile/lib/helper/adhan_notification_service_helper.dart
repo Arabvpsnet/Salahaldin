@@ -151,7 +151,6 @@ class AdhanNotificationServiceImpl implements AdhanNotificationService {
 
     final DarwinInitializationSettings initializationSettingsDarwin =
         DarwinInitializationSettings(
-          onDidReceiveLocalNotification: _onDidReceiveLocalNotification,
           requestAlertPermission: requestPermissions,
           requestBadgePermission: false,
           requestSoundPermission: requestPermissions,
@@ -406,15 +405,6 @@ class AdhanNotificationServiceImpl implements AdhanNotificationService {
   @override
   Future<List<PendingNotificationRequest>> getPendingNotifications() async {
     return _flutterLocalNotificationsPlugin.pendingNotificationRequests();
-  }
-
-  void _onDidReceiveLocalNotification(
-    int id,
-    String? title,
-    String? body,
-    String? payload,
-  ) async {
-    // Implement your own local notification handler here
   }
 
   void _onDidReceiveNotificationResponse(

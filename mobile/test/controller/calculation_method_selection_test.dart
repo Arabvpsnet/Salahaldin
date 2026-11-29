@@ -7,9 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-// Register the real method-channel adapter on the Linux test host.
-// ignore: depend_on_referenced_packages
-import 'package:geocoding_android/geocoding_android.dart';
+import 'package:geocoding/geocoding.dart' show Placemark;
 import 'package:shared_preferences/shared_preferences.dart';
 // Instrument the existing plugin store without changing production dependencies.
 // ignore: depend_on_referenced_packages
@@ -90,13 +88,22 @@ class _ControlledStore extends InMemorySharedPreferencesStore {
   }
 }
 
+class _TestPrayerTimeController extends PrayerTimeController {
+  _TestPrayerTimeController({required super.apiClient, required this.lookup});
+
+  final Future<List<Placemark>> Function(double, double) lookup;
+
+  @override
+  Future<List<Placemark>> reverseGeocode(double latitude, double longitude) =>
+      lookup(latitude, longitude);
+}
+
 class _Harness {
   static const _notifications = MethodChannel(
     'dexterous.com/flutter/local_notifications',
   );
   static const _timezone = MethodChannel('flutter_timezone');
   static const _location = MethodChannel('flutter.baseflow.com/geolocator');
-  static const _geocoding = MethodChannel('flutter.baseflow.com/geocoding');
   static const _permissions = MethodChannel(
     'flutter.baseflow.com/permissions/methods',
   );
@@ -123,30 +130,31 @@ class _Harness {
 
   Future<void> initialize([Map<String, Object> values = city]) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    GeocodingAndroid.registerWith();
     Get.testMode = true;
     Get.locale = const Locale('en');
     SharedPreferences.setMockInitialValues(values);
     prefs = await SharedPreferences.getInstance();
     api = _OfflineApi(prefs);
-    controller = PrayerTimeController(apiClient: api);
+    controller = _TestPrayerTimeController(
+      apiClient: api,
+      lookup: (latitude, longitude) async {
+        if (reverseCountry == null) {
+          locationCalls.add('placemarkFromCoordinates');
+          throw StateError('Passive calculation must not access location');
+        }
+        countryLookups.add('placemarkFromCoordinates');
+        if (reverseCountry == 'offline') throw StateError('offline');
+        return [Placemark(isoCountryCode: reverseCountry, locality: 'Paris')];
+      },
+    );
     Get.put<PrayerTimeController>(controller);
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(_timezone, (_) async => 'Europe/Paris');
-    for (final channel in [_location, _geocoding]) {
-      messenger.setMockMethodCallHandler(channel, (call) async {
-        if (channel == _geocoding && reverseCountry != null) {
-          countryLookups.add(call.method);
-          if (reverseCountry == 'offline') throw StateError('offline');
-          return [
-            {'isoCountryCode': reverseCountry, 'locality': 'Paris'},
-          ];
-        }
-        locationCalls.add(call.method);
-        throw StateError('Passive calculation must not access location');
-      });
-    }
+    messenger.setMockMethodCallHandler(_location, (call) async {
+      locationCalls.add(call.method);
+      throw StateError('Passive calculation must not access location');
+    });
     messenger.setMockMethodCallHandler(_permissions, (call) async {
       permissionCalls.add(call.method);
       throw StateError('Passive calculation must not request permission');
@@ -193,7 +201,6 @@ class _Harness {
           _notifications,
           _timezone,
           _location,
-          _geocoding,
           _permissions,
           PrayerAlarmHealth.channel,
         ]) {
