@@ -13,6 +13,7 @@ class SettingServiceCacheTest extends TestCase
     public function test_it_caches_formatted_settings_and_refreshes_them_after_invalidation(): void
     {
         config()->set('cache.default', 'array');
+        config()->set('seo.site_name', 'صلاح الدين');
         config()->set('performance.settings_cache_ttl', 600);
         Cache::flush();
 
@@ -30,11 +31,11 @@ class SettingServiceCacheTest extends TestCase
         $service = new SettingService;
 
         $this->assertSame(
-            ['company_name' => 'SalaTime'],
+            ['company_name' => 'صلاح الدين'],
             $service->getCachedFormattedSettings('app')
         );
         $this->assertSame(
-            ['company_name' => 'SalaTime'],
+            ['company_name' => 'صلاح الدين'],
             $service->getCachedFormattedSettings('app')
         );
 

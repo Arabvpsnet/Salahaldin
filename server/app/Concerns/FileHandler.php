@@ -6,7 +6,10 @@ use Exception;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\Drivers\Gd\Driver as GdDriver;
+use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Interfaces\ImageInterface;
 
 trait FileHandler
 {
@@ -28,7 +31,7 @@ trait FileHandler
     {
         try {
             $file_path = $subdirectory . '/' . uniqid() . '.' . $file->getClientOriginalExtension();
-            Storage::put($this->storage_prefix . '/' . $file_path, $this->makeImage($file, $height)->__toString(), 'public');
+            Storage::put($this->storage_prefix . '/' . $file_path, (string) $this->makeImage($file, $height)->encode(), 'public');
             return (object)["success" => true, "message" => "File has been uploaded successfully", "path" => $file_path];
         } catch (Exception $exception) {
             $file_name = uniqid() . '.' . $file->getClientOriginalExtension();
@@ -37,11 +40,11 @@ trait FileHandler
         }
     }
 
-    public function makeImage(UploadedFile $file, $height = 300): \Intervention\Image\Image
+    public function makeImage(UploadedFile $file, $height = 300): ImageInterface
     {
-        return Image::make($file)->resize(null, $height, function ($constraint) {
-            $constraint->aspectRatio();
-        })->save();
+        $driver = config('image.driver') === 'imagick' ? ImagickDriver::class : GdDriver::class;
+
+        return (new ImageManager($driver))->decodeSplFileInfo($file)->scale(height: $height);
     }
 
     public function uploadImage(UploadedFile $uploadedFile = null, $folder = "logo", $height = 300): ?string

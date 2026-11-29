@@ -11,6 +11,10 @@ on:
       - 'server/lang/**'
       - 'server/phpunit.xml'
       - '.github/workflows/laravel13-migration.yml'
+  pull_request:
+    paths:
+      - 'server/**'
+      - '.github/workflows/laravel13-migration.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,4 +39,4 @@ jobs:
           composer audit --locked
           php artisan --version
           php artisan route:list --json > /tmp/routes.json
-          php artisan test --stop-on-failure
+          php artisan test
