@@ -100,6 +100,7 @@ flutter:
     - assets/icon/flag/
     - assets/icon/modern-icons/svg/
     - assets/language/
+    - assets/faith/
     - assets/audio/
     - assets/athkar/
     - assets/quran/
@@ -109,11 +110,16 @@ flutter:
     - assets/quran/licensed/tafsir/
     - assets/quran/translations/ar/
     - assets/quran/translations/bn/
+    - assets/quran/translations/bs/
+    - assets/quran/translations/de/
     - assets/quran/translations/en/
     - assets/quran/translations/es/
     - assets/quran/translations/fa/
     - assets/quran/translations/fr/
     - assets/quran/translations/id/
+    - assets/quran/translations/ku/
+    - assets/quran/badini/
+    - assets/quran/tafsir/arabic_mokhtasar/
     - assets/quran/translations/ms/
     - assets/quran/translations/tr/
     - assets/quran/translations/ur/

@@ -1,7 +1,7 @@
 name: Security checks — dependency audits & credential guard
 on:
   push:
-    branches: [security/tv-app-hardening, upgrade/full-stack-2026-11, upgrade/laravel13-lab, upgrade/frontend-latest-lab, upgrade/flutter-latest-lab, integration/community-prayer-quran-2026]
+    branches: [main, security/tv-app-hardening, upgrade/full-stack-2026-11, upgrade/laravel13-lab, upgrade/frontend-latest-lab, upgrade/flutter-latest-lab, integration/community-prayer-quran-2026, content/licensed-quran-media-2026-11, integration/salahaldin-laravel13-quran-2026, hardening/salahaldin-release-gates-2026]
   pull_request:
     paths:
       - 'mobile/**'
@@ -19,14 +19,14 @@ jobs:
   tv-dependencies:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: Audit installed TV packages from lockfile
         working-directory: tv
         run: npm audit --package-lock-only --audit-level=high --json > ../tv-npm-audit.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: tv-dependency-audit
@@ -34,14 +34,14 @@ jobs:
   server-js-dependencies:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: Audit backend JS packages from lockfile
         working-directory: server
         run: npm audit --package-lock-only --audit-level=high --json > ../server-npm-audit.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: server-js-dependency-audit
@@ -49,12 +49,12 @@ jobs:
   server-php-dependencies:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: php -v && composer --version
       - name: Audit locked composer dependencies
         working-directory: server
         run: composer audit --locked --format=json > ../composer-audit.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: composer-dependency-audit
@@ -62,7 +62,7 @@ jobs:
   static-checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Inspect tracked repository files for secrets
         run: python3 security/scan_secrets.py
       - name: Parse all JSON security and Quran contracts
