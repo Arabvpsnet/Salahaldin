@@ -144,11 +144,13 @@ class AudioPlayerController extends GetxController {
     ]);
     // A slow request for a previous language must not replace the current list.
     if (generation != _recitersRequestGeneration || isClosed) return;
-    final localized = catalogs.first ?? _reciterCatalogs[language];
+    final localized = catalogs.first ?? _reciterCatalogs[language] ??
+        await _savedReciters();
+    if (generation != _recitersRequestGeneration || isClosed) return;
     final arabic = language == 'ar'
         ? localized
         : catalogs.last ?? _reciterCatalogs['ar'];
-    hasReciterLoadError = catalogs.first == null;
+    hasReciterLoadError = localized == null;
     arabicReciterNamesUnavailable = language != 'ar' && arabic == null;
     if (localized != null) {
       recitersMp3 = localized;
@@ -240,21 +242,62 @@ class AudioPlayerController extends GetxController {
     }
   }
 
-  /// Save the selected full-surah recitation for offline playback.
-  Future<void> downloadSurahForOffline(int chapter, String reciterId) async {
-    if (chapter < 1 || chapter > 114) {
-      throw RangeError.range(chapter, 1, 114, 'chapter');
-    }
-    String? source;
-    for (final row in audioData) {
-      if (row is Map && row['chapter_id'] == chapter) {
-        source = row['source_url'] as String?;
-        break;
+  static const _savedPrefix = 'salahaldin.mp3quran.recording.';
+
+  Future<List<Mp3QuranReciter>?> _savedReciters() async {
+    final prefs = await SharedPreferences.getInstance();
+    final reciters = <int, Mp3QuranReciter>{};
+    for (final key in prefs.getKeys().where((key) => key.startsWith(_savedPrefix))) {
+      try {
+        final item = jsonDecode(prefs.getString(key)!) as Map<String, dynamic>;
+        if (await _recitationCache.cachedUrl(item['source'] as String) == null) continue;
+        final id = item['reciterId'] as int;
+        final reciter = reciters.putIfAbsent(id, () => Mp3QuranReciter(
+          id: id, name: item['reciterName'] as String?, moshaf: [],
+        ));
+        final editions = reciter.moshaf!;
+        var edition = editions.firstWhereOrNull((m) => m.server == item['server'] && m.id == item['editionId']);
+        if (edition == null) {
+          edition = Moshaf(id: item['editionId'] as int?, name: item['editionName'] as String?,
+              server: item['server'] as String);
+          editions.add(edition);
+        }
+        edition.surahList.add(item['chapter'] as int);
+        edition.surahList.sort();
+      } on Exception {
+        continue;
+      } on TypeError {
+        continue;
       }
     }
-    if (source == null) throw StateError('No recitation source for chapter');
+    return reciters.isEmpty ? null : reciters.values.toList();
+  }
+
+  Future<void> downloadSurahForOffline(int chapter, String reciterId) async {
+    if (chapter < 1 || chapter > 114) throw RangeError.range(chapter, 1, 114);
+    final reciter = recitersMp3.firstWhere((r) => r.id.toString() == reciterId);
+    final edition = selectedMoshaf ?? reciter.moshaf!.first;
+    final source = edition.suraUrl(chapter);
+    if (!edition.surahList.contains(chapter)) throw StateError('Unknown chapter');
+    final prefs = await SharedPreferences.getInstance();
+    final key = _savedPrefix + QuranRecitationCache.audioFilename(source);
+    // Write metadata first. Offline discovery only shows validated completed files.
+    final indexed = await prefs.setString(key, jsonEncode({
+      'source': source, 'chapter': chapter, 'reciterId': reciter.id,
+      'reciterName': reciter.name, 'editionId': edition.id,
+      'editionName': edition.name, 'server': edition.server,
+    }));
+    if (!indexed) throw StateError('Cannot save recording metadata');
     await _recitationCache.download(source);
-    // Recreate the queue using the newly available local file URI.
+    await loadAudioList(reciterId);
+  }
+
+  Future<void> removeOfflineSurah(int chapter, String reciterId) async {
+    final row = audioData.firstWhere((row) => row['chapter_id'] == chapter);
+    final source = row['source_url'] as String;
+    await _recitationCache.remove(source);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_savedPrefix + QuranRecitationCache.audioFilename(source));
     await loadAudioList(reciterId);
   }
 
