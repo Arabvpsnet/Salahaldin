@@ -9,7 +9,17 @@ import 'package:path_provider/path_provider.dart';
 /// Licensed full-surah audio is stored only in the app's private local folder.
 /// Multi-GB MP3 collections are intentionally not put into Git history.
 class QuranRecitationCache {
-  QuranRecitationCache({http.Client? client}) : _client = client ?? http.Client();
+  QuranRecitationCache({http.Client? client, this.storageRoot,
+      this.capacityBytes = 512 * 1024 * 1024}) : _client = client ?? http.Client();
+  final Directory? storageRoot;
+  final int capacityBytes;
+  static Future<void> _pending = Future.value();
+
+  Future<T> _serialize<T>(Future<T> Function() action) {
+    final result = _pending.then((_) => action());
+    _pending = result.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    return result;
+  }
   final http.Client _client;
   static const maxRecitationBytes = 80 * 1024 * 1024;
 
@@ -32,7 +42,7 @@ class QuranRecitationCache {
   }
 
   Future<File> _file(String raw) async {
-    final root = await getApplicationSupportDirectory();
+    final root = storageRoot ?? await getApplicationSupportDirectory();
     final folder = Directory('${root.path}/quran/recitations');
     return File('${folder.path}/${audioFilename(raw)}');
   }
@@ -63,7 +73,14 @@ class QuranRecitationCache {
 
   /// Downloads a single recording with a size cap and atomically installs it.
   /// Never follows HTTP redirects to an untrusted third-party host.
-  Future<String> download(String source) async {
+  Future<String> download(String source) => _serialize(() => _download(source));
+
+  Future<void> remove(String source) => _serialize(() async {
+    final file = await _file(source);
+    if (await file.exists()) await file.delete();
+  });
+
+  Future<String> _download(String source) async {
     final uri = validateAudioSource(source);
     final output = await _file(source);
     if (await cachedUrl(source) case final String cached) return cached;
@@ -71,6 +88,15 @@ class QuranRecitationCache {
     await output.parent.create(recursive: true);
     final partial = File('${output.path}.partial');
     if (await partial.exists()) await partial.delete();
+
+    var occupied = 0;
+    await for (final entry in output.parent.list(followLinks: false)) {
+      if (entry is File && entry.path.endsWith('.mp3') && entry.path != output.path) {
+        occupied += await entry.length();
+      }
+    }
+    final remaining = capacityBytes - occupied;
+    if (remaining < 1024) throw StateError('Recitation storage is full');
 
     IOSink? sink;
     try {
@@ -87,7 +113,9 @@ class QuranRecitationCache {
       final signature = <int>[];
       await for (final chunk in response.stream.timeout(const Duration(seconds: 35))) {
         bytes += chunk.length;
-        if (bytes > maxRecitationBytes) throw StateError('Recitation exceeds size limit');
+        if (bytes > maxRecitationBytes || bytes > remaining) {
+          throw StateError('Recitation exceeds available storage');
+        }
         if (signature.length < 3) {
           signature.addAll(chunk.take(3 - signature.length));
         }
