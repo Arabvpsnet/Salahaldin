@@ -39,4 +39,5 @@ jobs:
           composer audit --locked
           php artisan --version
           php artisan route:list --json > /tmp/routes.json
-          php artisan test
+          touch .env.testing
+          php artisan test --fail-on-warning
