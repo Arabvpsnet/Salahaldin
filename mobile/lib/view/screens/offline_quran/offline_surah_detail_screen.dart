@@ -34,6 +34,8 @@ class OfflineSuraDetaileScreen extends StatefulWidget {
 }
 
 class _OfflineSuraDetaileScreenState extends State<OfflineSuraDetaileScreen> {
+  String? _licensedEdition;
+
   final OfflineQuranController offlineQuranController = Get.put(
     OfflineQuranController(),
   );
@@ -172,6 +174,8 @@ class _OfflineSuraDetaileScreenState extends State<OfflineSuraDetaileScreen> {
                           ),
                           const OfflineAyanTranslationWidget(),
                           LicensedQuranReaderTab(
+                            selectedEdition: _licensedEdition,
+                            onEditionChanged: (id) => _licensedEdition = id,
                             surahNumber:
                                 controller.lastSurahNumber ??
                                 int.tryParse(widget.surahNumber) ??

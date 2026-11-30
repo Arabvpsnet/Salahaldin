@@ -30,7 +30,7 @@ Dependency proposals are consolidated instead of merging stale lockfiles indepen
 
 - Scrollable Quran tabs use content widths instead of an infinite expanding width.
 - Edition/surah changes discard previous future snapshots until the new verses finish loading, preventing incorrect attribution.
-- The licensed reader follows the controller's current surah when navigating.
+- The licensed reader follows the controller's current surah and retains the chosen edition when navigation temporarily disposes the tab view.
 - Three widget regressions cover edition/surah loading and RTL tab layout at 320px and 768px.
 - Mobile CI enforces the committed dependency lockfile.
 

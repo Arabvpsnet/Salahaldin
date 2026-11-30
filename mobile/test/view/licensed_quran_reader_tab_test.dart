@@ -20,12 +20,15 @@ void main() {
     'edition and surah changes hide old verses until loading completes',
     (tester) async {
       final repository = ControlledRepository();
+      String? selectedEdition;
       Widget reader(int surah) => MaterialApp(
         locale: const Locale('en'),
         home: Scaffold(
           body: LicensedQuranReaderTab(
             surahNumber: surah,
             repository: repository,
+            selectedEdition: selectedEdition,
+            onEditionChanged: (id) => selectedEdition = id,
           ),
         ),
       );
@@ -51,6 +54,17 @@ void main() {
       repository.requests['en.pickthall:2']!.complete(['Second surah verse']);
       await tester.pumpAndSettle();
       expect(find.text('Second surah verse'), findsOneWidget);
+
+      // The parent survives while the loading indicator disposes the tab view.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(reader(3));
+      expect(selectedEdition, 'en.pickthall');
+      expect(repository.requests.containsKey('en.sahih:3'), isFalse);
+      repository.requests['en.pickthall:3']!.complete([
+        'Retained edition verse',
+      ]);
+      await tester.pumpAndSettle();
+      expect(find.text('Retained edition verse'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

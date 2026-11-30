@@ -7,9 +7,13 @@ class LicensedQuranReaderTab extends StatefulWidget {
     super.key,
     required this.surahNumber,
     this.repository,
+    this.selectedEdition,
+    this.onEditionChanged,
   });
   final int surahNumber;
   final LicensedQuranRepository? repository;
+  final String? selectedEdition;
+  final ValueChanged<String>? onEditionChanged;
 
   static String title(BuildContext context) =>
       switch (Localizations.localeOf(context).languageCode) {
@@ -34,6 +38,8 @@ class _LicensedQuranReaderTabState extends State<LicensedQuranReaderTab> {
   @override
   void initState() {
     super.initState();
+    _edition = widget.selectedEdition ?? _edition;
+    _selectedFromLanguage = widget.selectedEdition != null;
     _load();
   }
 
@@ -58,7 +64,13 @@ class _LicensedQuranReaderTabState extends State<LicensedQuranReaderTab> {
   @override
   void didUpdateWidget(covariant LicensedQuranReaderTab oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.surahNumber != widget.surahNumber) _load();
+    if (widget.selectedEdition != null &&
+        widget.selectedEdition != oldWidget.selectedEdition) {
+      _edition = widget.selectedEdition!;
+      _load();
+    } else if (oldWidget.surahNumber != widget.surahNumber) {
+      _load();
+    }
   }
 
   void _load() {
@@ -108,6 +120,7 @@ class _LicensedQuranReaderTabState extends State<LicensedQuranReaderTab> {
                   if (value == null || value == _edition) return;
                   setState(() {
                     _edition = value;
+                    widget.onEditionChanged?.call(value);
                     _load();
                   });
                 },
