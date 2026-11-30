@@ -18,5 +18,5 @@ jobs:
           extensions: mbstring, intl, gd, zip, pdo_mysql, bcmath, sqlite3, pdo_sqlite
           tools: composer:v2
       - run: composer install --no-interaction --no-scripts --no-plugins --no-progress
-      - run: vendor/bin/phpunit --display-warnings --filter SettingServiceCacheTest
-      - run: touch .env.testing && vendor/bin/phpunit --display-warnings --fail-on-warning --filter SettingServiceCacheTest
+      - run: php artisan test --display-warnings --filter SettingServiceCacheTest
+      - run: touch .env.testing && php artisan test --display-warnings --fail-on-warning --filter SettingServiceCacheTest
