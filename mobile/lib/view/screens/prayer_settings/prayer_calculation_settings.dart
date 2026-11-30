@@ -51,11 +51,9 @@ class _PrayerTimeCalculationSettingsState
         return ListTile(
           minVerticalPadding: 0,
           contentPadding: const EdgeInsets.all(5),
-          title: Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(5),
-            ),
+          title: Material(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(5),
             child: ExpansionTile(
               collapsedShape: const RoundedRectangleBorder(
                 side: BorderSide.none,
@@ -102,7 +100,7 @@ class _PrayerTimeCalculationSettingsState
                         ),
                       ),
                       const SizedBox(height: Dimensions.PADDING_SIZE_SMALL),
-                      Container(
+                      Ink(
                         decoration: BoxDecoration(
                           color: Theme.of(context).cardColor,
                           borderRadius: BorderRadius.circular(

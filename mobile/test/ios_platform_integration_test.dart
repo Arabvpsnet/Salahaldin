@@ -1,3 +1,4 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -9,6 +10,7 @@ import 'package:salatime/service/cloud/preference_device.dart';
 import 'package:salatime/service/personal_notification_sounds.dart';
 
 void main() {
+  setUp(IOSFlutterLocalNotificationsPlugin.registerWith);
   TestWidgetsFlutterBinding.ensureInitialized();
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
