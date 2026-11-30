@@ -147,8 +147,8 @@ class _OfflineSuraDetaileScreenState extends State<OfflineSuraDetaileScreen> {
                 borderRadius: BorderRadius.circular(Dimensions.RADIUS_SMALL),
               ),
               tabs: [
-                tabBarButton('arabic'.tr, context),
-                tabBarButton('ayah_and_translation'.tr, context),
+                tabBarButton('arabic'.tr, context, expand: false),
+                tabBarButton('ayah_and_translation'.tr, context, expand: false),
                 Tab(text: LicensedQuranReaderTab.title(context)),
               ],
             ),
@@ -172,7 +172,10 @@ class _OfflineSuraDetaileScreenState extends State<OfflineSuraDetaileScreen> {
                           ),
                           const OfflineAyanTranslationWidget(),
                           LicensedQuranReaderTab(
-                            surahNumber: int.tryParse(widget.surahNumber) ?? 1,
+                            surahNumber:
+                                controller.lastSurahNumber ??
+                                int.tryParse(widget.surahNumber) ??
+                                1,
                           ),
                         ],
                       ),

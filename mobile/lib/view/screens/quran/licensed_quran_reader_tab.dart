@@ -3,8 +3,13 @@ import 'package:salatime/service/quran/licensed_quran_repository.dart';
 
 /// Separate edition picker; does not replace the app's existing QuranEnc reader.
 class LicensedQuranReaderTab extends StatefulWidget {
-  const LicensedQuranReaderTab({super.key, required this.surahNumber});
+  const LicensedQuranReaderTab({
+    super.key,
+    required this.surahNumber,
+    this.repository,
+  });
   final int surahNumber;
+  final LicensedQuranRepository? repository;
 
   static String title(BuildContext context) =>
       switch (Localizations.localeOf(context).languageCode) {
@@ -20,7 +25,8 @@ class LicensedQuranReaderTab extends StatefulWidget {
 }
 
 class _LicensedQuranReaderTabState extends State<LicensedQuranReaderTab> {
-  final repository = LicensedQuranRepository.instance;
+  LicensedQuranRepository get repository =>
+      widget.repository ?? LicensedQuranRepository.instance;
   String _edition = 'ar.muyassar';
   Future<List<String>>? _verses;
   bool _selectedFromLanguage = false;
@@ -108,31 +114,45 @@ class _LicensedQuranReaderTabState extends State<LicensedQuranReaderTab> {
               ),
               const SizedBox(height: 10),
               Text(source.credit, style: Theme.of(context).textTheme.bodySmall),
-              Text('Source: https://github.com/bahaback-hub/quran-app',
-                style: Theme.of(context).textTheme.labelSmall),
+              Text(
+                'Source: https://github.com/bahaback-hub/quran-app',
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
             ],
           ),
         ),
         Expanded(
           child: FutureBuilder<List<String>>(
+            key: ValueKey('${source.id}_${widget.surahNumber}'),
             future: _verses,
             builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const Center(child: CircularProgressIndicator());
+              }
               if (snapshot.hasError) {
                 return Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(_label(
-                        'تعذر تحميل النسخة',
-                        'Cannot load edition',
-                        'Udgaven kan ikke indlæses',
-                        'Metin yüklenemedi',
-                      )),
+                      Text(
+                        _label(
+                          'تعذر تحميل النسخة',
+                          'Cannot load edition',
+                          'Udgaven kan ikke indlæses',
+                          'Metin yüklenemedi',
+                        ),
+                      ),
                       TextButton.icon(
                         onPressed: () => setState(_load),
                         icon: const Icon(Icons.refresh),
-                        label: Text(_label('إعادة المحاولة', 'Retry',
-                          'Prøv igen', 'Yeniden dene')),
+                        label: Text(
+                          _label(
+                            'إعادة المحاولة',
+                            'Retry',
+                            'Prøv igen',
+                            'Yeniden dene',
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -151,7 +171,8 @@ class _LicensedQuranReaderTabState extends State<LicensedQuranReaderTab> {
                 itemBuilder: (context, index) => Card(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 14,
+                      horizontal: 16,
+                      vertical: 14,
                     ),
                     child: Column(
                       crossAxisAlignment: isRtl
@@ -166,12 +187,14 @@ class _LicensedQuranReaderTabState extends State<LicensedQuranReaderTab> {
                         SelectableText(
                           texts[index],
                           textDirection: isRtl
-                            ? TextDirection.rtl : TextDirection.ltr,
+                              ? TextDirection.rtl
+                              : TextDirection.ltr,
                           textAlign: isRtl ? TextAlign.right : TextAlign.left,
-                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            fontSize: source.lang == 'ar' ? 22 : 19,
-                            height: 1.8,
-                          ),
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(
+                                fontSize: source.lang == 'ar' ? 22 : 19,
+                                height: 1.8,
+                              ),
                         ),
                       ],
                     ),
