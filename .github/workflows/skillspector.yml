@@ -1,0 +1,51 @@
+name: SkillSpector security scan
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/skillspector.yml'
+  workflow_dispatch:
+    inputs:
+      skill_url:
+        description: 'Public GitHub skill repository HTTPS URL (empty = smoke test)'
+        required: false
+        type: string
+
+permissions: {}
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Install pinned SkillSpector
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/skillspector-venv"
+          "$RUNNER_TEMP/skillspector-venv/bin/python" -m pip install 'git+https://github.com/NVIDIA/SkillSpector.git@aadffa3c4284877924df1b63e559ec3e8318281c'
+          "$RUNNER_TEMP/skillspector-venv/bin/skillspector" --version
+      - name: Scan skill without LLM credentials
+        env:
+          SKILL_URL: ${{ inputs.skill_url || '' }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/skillspector-report"
+          if [[ -z "$SKILL_URL" ]]; then
+            target="$RUNNER_TEMP/skillspector-smoke"
+            mkdir -p "$target"
+            printf '%s\n' '---' 'name: safe-smoke' 'description: A harmless test skill that formats plain text.' '---' '# Format text' 'Return the supplied text in uppercase.' > "$target/SKILL.md"
+          else
+            if [[ ! "$SKILL_URL" =~ ^https://github\.com/[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+/?$ ]]; then
+              echo 'Only public GitHub repository HTTPS URLs are accepted.' >&2
+              exit 2
+            fi
+            target="$SKILL_URL"
+          fi
+          "$RUNNER_TEMP/skillspector-venv/bin/skillspector" scan --no-llm --fail-on-incomplete --format json --output "$RUNNER_TEMP/skillspector-report/report.json" -- "$target"
+      - name: Upload security report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: skillspector-report
+          path: ${{ runner.temp }}/skillspector-report/report.json
+          if-no-files-found: warn
+          retention-days: 7
