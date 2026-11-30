@@ -21,8 +21,8 @@ class SettingServiceCacheTest extends TestCase
             ->twice()
             ->with('app')
             ->andReturn(
-                ['company_name' => 'SalaTime'],
-                ['company_name' => 'SalaTime updated']
+                ['company_name' => 'Example Mosque'],
+                ['company_name' => 'Example Mosque updated']
             );
 
         $this->app->instance(SettingRepository::class, $repository);
@@ -30,18 +30,18 @@ class SettingServiceCacheTest extends TestCase
         $service = new SettingService;
 
         $this->assertSame(
-            ['company_name' => 'SalaTime'],
+            ['company_name' => 'Example Mosque'],
             $service->getCachedFormattedSettings('app')
         );
         $this->assertSame(
-            ['company_name' => 'SalaTime'],
+            ['company_name' => 'Example Mosque'],
             $service->getCachedFormattedSettings('app')
         );
 
         $service->invalidateReadCaches();
 
         $this->assertSame(
-            ['company_name' => 'SalaTime updated'],
+            ['company_name' => 'Example Mosque updated'],
             $service->getCachedFormattedSettings('app')
         );
     }
