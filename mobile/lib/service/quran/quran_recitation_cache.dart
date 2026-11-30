@@ -17,7 +17,7 @@ class QuranRecitationCache {
 
   Future<T> _serialize<T>(Future<T> Function() action) {
     final result = _pending.then((_) => action());
-    _pending = result.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    _pending = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     return result;
   }
   final http.Client _client;
