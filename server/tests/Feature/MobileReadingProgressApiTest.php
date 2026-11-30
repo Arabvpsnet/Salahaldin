@@ -308,11 +308,10 @@ class MobileReadingProgressApiTest extends TestCase
 
     public function test_generated_limits_match_the_mobile_source_assets_when_available(): void
     {
-        $athkarPath = base_path('../zabi/assets/athkar/catalog.json');
-        $quranPath = base_path('../zabi/assets/quran/surah_list.json');
-        if (! is_file($athkarPath) || ! is_file($quranPath)) {
-            $this->markTestSkipped('Mobile sibling repository is not present in this checkout.');
-        }
+        $athkarPath = base_path('../mobile/assets/athkar/catalog.json');
+        $quranPath = base_path('../mobile/assets/quran/surah_list.json');
+        $this->assertFileExists($athkarPath);
+        $this->assertFileExists($quranPath);
         $repetitions = ['' => 1, 'مرة واحدة' => 1, 'ثلاث مرات' => 3, 'سبع مرات' => 7, 'عشر مرات' => 10, 'ثلاثا وثلاثين مرة' => 33, 'مائة مرة' => 100];
         $athkar = [];
         foreach (json_decode(file_get_contents($athkarPath), true, 32, JSON_THROW_ON_ERROR)['categories'] as $category) {
