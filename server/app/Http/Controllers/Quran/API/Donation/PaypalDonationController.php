@@ -11,6 +11,11 @@ use Illuminate\Support\Facades\DB;
 
 class PaypalDonationController extends Controller
 {
+    protected function httpClient(): Client
+    {
+        return new Client(['timeout' => 30]);
+    }
+
     private function credentials(): ?array
     {
         $method = PaymentMethod::query()
@@ -88,7 +93,7 @@ class PaypalDonationController extends Controller
             ]);
 
             $base  = $this->baseUrl($creds['mode']);
-            $http  = new Client(['timeout' => 30]);
+            $http  = $this->httpClient();
             $token = $this->accessToken($http, $base, $creds['client_id'], $creds['secret']);
             $currency = strtoupper($request->currency ?? 'USD');
 
@@ -96,6 +101,7 @@ class PaypalDonationController extends Controller
                 'headers' => [
                     'Authorization' => "Bearer $token",
                     'Content-Type'  => 'application/json',
+                    'Prefer'        => 'return=representation',
                 ],
                 'json' => [
                     'intent'         => 'CAPTURE',
@@ -138,7 +144,7 @@ class PaypalDonationController extends Controller
 
         try {
             $base  = $this->baseUrl($creds['mode']);
-            $http  = new Client(['timeout' => 30]);
+            $http  = $this->httpClient();
             $token = $this->accessToken($http, $base, $creds['client_id'], $creds['secret']);
             $orderId = rawurlencode($request->order_id);
 
@@ -146,6 +152,7 @@ class PaypalDonationController extends Controller
                 'headers' => [
                     'Authorization' => "Bearer $token",
                     'Content-Type'  => 'application/json',
+                    'Prefer'        => 'return=representation',
                 ],
             ]);
 

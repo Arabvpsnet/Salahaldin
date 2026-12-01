@@ -144,4 +144,5 @@ jobs:
           php artisan --version
           php artisan route:list --json > /tmp/routes.json
           touch .env.testing
+          php artisan test --filter=SecurityBoundaryTest --fail-on-warning
           php artisan test --fail-on-warning --exclude-group=installation

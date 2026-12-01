@@ -103,10 +103,11 @@ class SecurityBoundaryTest extends TestCase
     {
         $d=$this->donation('known-transaction');$m=PaymentMethod::create(['name'=>'SSL','type'=>'sslcommerz']);
         foreach (['api_key'=>'synthetic-store-id','api_secret'=>'synthetic-secret','payment_mode'=>'sandbox'] as $name=>$value) {$m->settings()->create(compact('name','value'));}
-        Http::fake(['sandbox.sslcommerz.com/*'=>Http::response(['status'=>'INVALID_TRANSACTION'])]);
+        Http::fake(['sandbox.sslcommerz.com/*' => Http::sequence()
+            ->push(['status' => 'INVALID_TRANSACTION'])
+            ->push(['status' => 'VALIDATED', 'tran_id' => 'known-transaction', 'currency_amount' => '25.00', 'currency_type' => 'USD'])]);
         $this->postJson('/api/donation/sslcommerz/ipn',['value_a'=>$d->id,'status'=>'VALID','val_id'=>'fake'])->assertUnprocessable();
         $this->assertSame('pending',$d->fresh()->status);
-        Http::fake(['sandbox.sslcommerz.com/*'=>Http::response(['status'=>'VALIDATED','tran_id'=>'known-transaction','currency_amount'=>'25.00','currency_type'=>'USD'])]);
         $this->postJson('/api/donation/sslcommerz/ipn',['value_a'=>$d->id,'val_id'=>'valid'])->assertOk()->assertJsonPath('status',true);
         $this->post('/api/donation/sslcommerz/cancel',['value_a'=>$d->id])->assertRedirect();
         $this->post('/api/donation/sslcommerz/fail',['value_a'=>$d->id])->assertRedirect();
@@ -155,6 +156,40 @@ class SecurityBoundaryTest extends TestCase
         }
         $this->postJson('/api/ai/chat', ['message' => 'Question'])->assertTooManyRequests();
         Http::assertSentCount(5);
+    }
+
+    public function test_paypal_requests_full_capture_details_and_credits_only_the_matching_donation(): void
+    {
+        $donation = $this->donation('paypal-order', 'paypal');
+        $other = $this->donation('other-order', 'paypal');
+        $method = PaymentMethod::create(['name' => 'PayPal', 'type' => 'paypal']);
+        foreach (['api_key' => 'synthetic-client', 'api_secret' => 'synthetic-secret', 'payment_mode' => 'sandbox'] as $name => $value) {
+            $method->settings()->create(compact('name', 'value'));
+        }
+        $result = ['id' => 'paypal-order', 'status' => 'COMPLETED', 'purchase_units' => [[
+            'custom_id' => (string) $donation->id,
+            'payments' => ['captures' => [['status' => 'COMPLETED', 'amount' => ['value' => '25.00', 'currency_code' => 'USD']]]],
+        ]]];
+        $queue = new \GuzzleHttp\Handler\MockHandler([
+            new \GuzzleHttp\Psr7\Response(200, [], json_encode(['access_token' => 'synthetic-token'])),
+            new \GuzzleHttp\Psr7\Response(201, [], json_encode($result)),
+            new \GuzzleHttp\Psr7\Response(200, [], json_encode(['access_token' => 'synthetic-token'])),
+            new \GuzzleHttp\Psr7\Response(200, [], json_encode($result)),
+        ]);
+        $history = [];
+        $stack = \GuzzleHttp\HandlerStack::create($queue);
+        $stack->push(\GuzzleHttp\Middleware::history($history));
+        $client = new \GuzzleHttp\Client(['handler' => $stack]);
+        $controller = Mockery::mock(\App\Http\Controllers\Quran\API\Donation\PaypalDonationController::class)->makePartial()->shouldAllowMockingProtectedMethods();
+        $controller->shouldReceive('httpClient')->twice()->andReturn($client);
+        $this->app->instance(\App\Http\Controllers\Quran\API\Donation\PaypalDonationController::class, $controller);
+        $this->postJson('/api/donation/paypal/capture-order', ['order_id' => 'paypal-order', 'donation_id' => $donation->id])
+            ->assertOk()->assertJsonPath('status', true);
+        $this->assertSame('return=representation', $history[1]['request']->getHeaderLine('Prefer'));
+        $this->postJson('/api/donation/paypal/capture-order', ['order_id' => 'paypal-order', 'donation_id' => $other->id])
+            ->assertOk()->assertJsonPath('status', false);
+        $this->assertSame('completed', $donation->fresh()->status);
+        $this->assertSame('pending', $other->fresh()->status);
     }
 
 }
