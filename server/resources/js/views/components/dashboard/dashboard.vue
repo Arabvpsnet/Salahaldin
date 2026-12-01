@@ -266,7 +266,7 @@
         ══════════════════════════════════════════════ -->
         <button
             class="chat-fab"
-            :class="{ 'chat-fab--open': chatOpen, 'chat-fab--loading': !groqApiKey && !apiKeyError }"
+            :class="{ 'chat-fab--open': chatOpen, 'chat-fab--loading': !aiAvailable && !apiKeyError }"
             @click="toggleChat"
             aria-label="Open Noor AI assistant"
         >
@@ -288,7 +288,7 @@
                 </svg>
             </span>
             <span class="chat-fab__badge" v-if="!chatOpen && unreadCount > 0">{{ unreadCount }}</span>
-            <span class="chat-fab__spinner" v-if="!groqApiKey && !apiKeyError && !chatOpen"></span>
+            <span class="chat-fab__spinner" v-if="!aiAvailable && !apiKeyError && !chatOpen"></span>
         </button>
 
         <transition name="chat-slide">
@@ -303,8 +303,8 @@
                     <div class="chat-header__info">
                         <div class="chat-header__name">Noor AI</div>
                         <div class="chat-header__status">
-                            <span class="status-dot" :class="groqApiKey ? 'status-dot--online' : 'status-dot--loading'"></span>
-                            {{ groqApiKey ? $t('dashboard.chat.status_ready') : apiKeyError ? $t('dashboard.chat.status_error') : $t('dashboard.chat.status_connecting') }}
+                            <span class="status-dot" :class="aiAvailable ? 'status-dot--online' : 'status-dot--loading'"></span>
+                            {{ aiAvailable ? $t('dashboard.chat.status_ready') : apiKeyError ? $t('dashboard.chat.status_error') : $t('dashboard.chat.status_connecting') }}
                         </div>
                     </div>
                     <div class="chat-header__actions">
@@ -360,12 +360,12 @@
                 </div>
 
                 <div class="chat-input-area">
-                    <div class="chat-input-wrap" :class="{ 'chat-input-wrap--disabled': !groqApiKey }">
+                    <div class="chat-input-wrap" :class="{ 'chat-input-wrap--disabled': !aiAvailable }">
                         <textarea ref="inputRef" v-model="userInput" class="chat-input"
-                            :placeholder="groqApiKey ? $t('dashboard.chat.placeholder_ready') : $t('dashboard.chat.placeholder_waiting')"
-                            :disabled="!groqApiKey || isTyping" rows="1"
+                            :placeholder="aiAvailable ? $t('dashboard.chat.placeholder_ready') : $t('dashboard.chat.placeholder_waiting')"
+                            :disabled="!aiAvailable || isTyping" rows="1"
                             @keydown.enter.exact.prevent="sendMessage" @input="autoResize"></textarea>
-                        <button class="chat-send-btn" @click="sendMessage" :disabled="isTyping || !userInput.trim() || !groqApiKey">
+                        <button class="chat-send-btn" @click="sendMessage" :disabled="isTyping || !userInput.trim() || !aiAvailable">
                             <svg width="15" height="15" viewBox="0 0 20 20" fill="none">
                                 <path d="M2 10L18 2L12 18L10 11L2 10Z" fill="currentColor"/>
                             </svg>
@@ -484,16 +484,14 @@ const getRegionData = () => {
 };
 
 // ─── Settings / Groq API key ──────────────────────────────────────────────────
-const groqApiKey = ref('');
+const aiAvailable = ref(false);
 const apiKeyError = ref(false);
-const GROQ_MODEL = 'llama-3.3-70b-versatile';
 const settingInfo = ref({});
 const loadApiKey = () => {
     Axios.get('api/settings')
         .then(({ data }) => {
             settingInfo.value = data?.data;
-            const key = data?.data?.islamic_name_api_key ?? '';
-            if (key) { groqApiKey.value = key; }
+            if (data?.data?.ai_available) { aiAvailable.value = true; }
             else { apiKeyError.value = true; }
         })
         .catch(() => { apiKeyError.value = true; });
@@ -547,24 +545,16 @@ const formatMessage = (text) => {
 };
 const sendMessage = async () => {
     const text = userInput.value.trim();
-    if (!text || isTyping.value || !groqApiKey.value) return;
+    if (!text || isTyping.value || !aiAvailable.value) return;
     messages.value.push({ role: 'user', content: text });
     userInput.value = '';
     if (inputRef.value) inputRef.value.style.height = 'auto';
     isTyping.value = true;
     scrollToBottom();
     try {
-        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${groqApiKey.value}` },
-            body: JSON.stringify({
-                model: GROQ_MODEL, temperature: 0.7, max_tokens: 1024,
-                messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages.value.map(m => ({ role: m.role, content: m.content }))]
-            })
-        });
-        if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err?.error?.message ?? `HTTP ${res.status}`); }
-        const data = await res.json();
-        const reply = data.choices?.[0]?.message?.content ?? 'Sorry, I received an empty response.';
+        const { data } = await Axios.post('api/ai/chat', { message: text });
+        if (!data.success) throw new Error(data.error ?? 'AI service unavailable.');
+        const reply = data.reply ?? '';
         messages.value.push({ role: 'assistant', content: reply });
         if (!chatOpen.value) unreadCount.value++;
     } catch (err) {

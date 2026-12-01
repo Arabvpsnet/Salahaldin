@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'collect_device_statistics' => (bool) env('COLLECT_DEVICE_STATISTICS', false),
     /*
     |--------------------------------------------------------------------------
     | Application response caches

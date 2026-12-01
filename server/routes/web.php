@@ -114,7 +114,7 @@ Route::get('/admin', function () {
 
 Route::middleware(['guest', 'install'])->group(function () {
     Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
-    Route::post('login', [LoginController::class, 'login'])->name('login.request');
+    Route::post('login', [LoginController::class, 'login'])->name('login.request')->middleware('throttle:admin-login');
     Route::get('forget-password', [ForgotPasswordController::class, 'index'])->name('forget.password');
     Route::post('forget-password', [ForgotPasswordController::class, 'store'])->name('reset.password.send');
     Route::get('password/reset', [ResetPasswordController::class, 'index'])->name('reset.password.link');
@@ -337,3 +337,10 @@ Route::get('blog/{slug}', [BlogPublicController::class, 'show'])->name('blog.sho
 Route::get('privacy-policy', [SupportController::class, 'privacyPolicy'])->name('privacy-policy');
 Route::get('terms-and-conditions', [SupportController::class, 'termsCondition'])->name('terms-and-conditions');
 Route::get('support', [SupportController::class, 'support'])->name('support');
+
+// Dashboard statistics require the administrator's session and permission.
+Route::middleware(['auth', 'authorize', 'can:manage_dashboard', 'install'])->prefix('api')->group(function () {
+    Route::get('dashboard', [DashboardController::class, 'getDashboardInformation']);
+    Route::get('get-region-info', [DashboardController::class, 'getOsInfo']);
+    Route::get('get-country-info', [DashboardController::class, 'getCountryInfo']);
+});

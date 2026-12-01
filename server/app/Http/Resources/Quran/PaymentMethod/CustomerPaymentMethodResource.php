@@ -18,10 +18,22 @@ class CustomerPaymentMethodResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'type' => $this->type,
-            'api_key' => $this->settings ? $this->settingsManipulation($this->settings, 'api_key') : null,
+            'api_key' => $this->publicKey(),
             'payment_mode' => $this->settings ? $this->settingsManipulation($this->settings, 'payment_mode') : null,
-            'api_secret' => $this->settings ? $this->settingsManipulation($this->settings, 'api_secret') : null,
         ];
+    }
+
+    private function publicKey(): ?string
+    {
+        $key = $this->settingsManipulation($this->settings, 'api_key');
+        if (! is_string($key)) return null;
+        return match ($this->type) {
+            'paypal' => $key,
+            'stripe' => preg_match('/^pk_(test|live)_/', $key) ? $key : null,
+            'paystack' => preg_match('/^pk_(test|live)_/', $key) ? $key : null,
+            'razorpay' => preg_match('/^rzp_(test|live)_/', $key) ? $key : null,
+            default => null,
+        };
     }
 
     private function settingsManipulation($settings, $apiKey = null)

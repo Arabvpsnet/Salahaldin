@@ -13,11 +13,13 @@ class DonationController extends Controller
 
     public function index()
     {
+        abort_unless(request()->user()?->email_verified_at, 403, 'Verify your email to view donation history.');
         try {
             $donations = Donation::query()
                 ->latest('donations.created_at')
                 ->with('transaction')
-                ->where('email', request()->get('email'))
+                ->where('email', request()->user()->email)
+                ->limit(100)
                 ->get();
 
             $donationList = new DonationResourceCollection($donations);
@@ -30,7 +32,7 @@ class DonationController extends Controller
         } catch (\Exception $exception) {
             return response()->json([
                 'status' => false,
-                'message' => $exception->getMessage()
+                'message' => 'Donation data is temporarily unavailable.'
             ]);
         }
     }
@@ -66,7 +68,7 @@ class DonationController extends Controller
             DB::rollBack();
             return response()->json([
                 'status' => false,
-                'message' => $exception->getMessage()
+                'message' => 'Donation data is temporarily unavailable.'
             ]);
         }
     }

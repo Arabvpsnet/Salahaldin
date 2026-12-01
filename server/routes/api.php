@@ -45,9 +45,6 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::get('dashboard', [DashboardController::class, 'getDashboardInformation']);
-Route::get('get-region-info', [DashboardController::class, 'getOsInfo']);
-Route::get('get-country-info', [DashboardController::class, 'getCountryInfo']);
 
 // Static public content is cached inside Laravel (file store today, Memcached
 // compatible later). Route parameters and canonicalized query strings are part
@@ -82,7 +79,8 @@ Route::middleware('public.api.cache:settings,600')->group(function () {
 });
 Route::get('donation-categories', [CategoryController::class, 'index']);
 Route::post('donation-store', [DonationController::class, 'store']);
-Route::get('donation-list', [DonationController::class, 'index']);
+Route::get('donation-list', [DonationController::class, 'index'])
+    ->middleware([\App\Http\Middleware\MobileApiEnabled::class, \App\Http\Middleware\AuthenticateMobileAccount::class]);
 // Stripe
 Route::post('donation/stripe/checkout', [StripeDonationController::class, 'createCheckout']);
 Route::post('donation/stripe/verify', [StripeDonationController::class, 'verifySession']);
@@ -104,8 +102,8 @@ Route::post('donation/sslcommerz/fail', [SslCommerzDonationController::class, 'f
 Route::post('donation/sslcommerz/cancel', [SslCommerzDonationController::class, 'cancel']);
 Route::post('donation/sslcommerz/ipn', [SslCommerzDonationController::class, 'ipn']);
 Route::get('payment-methods', [PaymentMethodController::class, 'customerPaymentMethod']);
-Route::post('ai/chat', [AIChatController::class, 'chat']);
-Route::post('ai/generate-names', [AIChatController::class, 'generateNames']);
+Route::post('ai/chat', [AIChatController::class, 'chat'])->middleware('throttle:ai');
+Route::post('ai/generate-names', [AIChatController::class, 'generateNames'])->middleware('throttle:ai');
 
 // Mobile accounts are isolated from administrator users and sessions.
 require __DIR__.'/mobile.php';

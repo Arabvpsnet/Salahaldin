@@ -19,8 +19,20 @@ class AIChatController extends Controller
     {
         $settings = $this->service->getCachedFormattedSettings();
 
-        $apiKey = env('ONEMIN_API_KEY')
-            ?: $this->safeDecrypt($settings['islamic_name_api_key']);
+        $oneMinKey = config('services.onemin.key');
+        $apiKey = $oneMinKey ?: config('services.groq.key')
+            ?: $this->safeDecrypt($settings['islamic_name_api_key'] ?? '');
+        if (! is_string($apiKey) || $apiKey === '') {
+            throw new \RuntimeException('AI is not configured.');
+        }
+        if (! $oneMinKey) {
+            return (string) Http::connectTimeout(3)->timeout(30)->withToken($apiKey)
+                ->post('https://api.groq.com/openai/v1/chat/completions', [
+                    'model' => 'llama-3.3-70b-versatile',
+                    'messages' => $messages,
+                    'max_tokens' => $maxTokens,
+                ])->throw()->json('choices.0.message.content', '');
+        }
 
         // 1min.ai takes a single prompt string: merge system + user messages.
         $prompt = collect($messages)

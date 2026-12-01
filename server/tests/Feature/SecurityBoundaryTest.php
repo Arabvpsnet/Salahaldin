@@ -1,0 +1,146 @@
+<?php
+namespace Tests\Feature;
+
+use App\Models\Mobile\MobileAccount;
+use App\Models\Quran\Donation\Donation;
+use App\Models\Quran\Payment\PaymentMethod;
+use App\Models\Quran\Settings\Setting;
+use App\Http\Resources\Quran\PaymentMethod\CustomerPaymentMethodResource;
+use App\Services\Donation\PaymentVerification;
+use App\Services\Setting\SettingService;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Bootstrap\LoadConfiguration;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\{Cache, DB, Http, Schema};
+use Mockery;
+use Tests\TestCase;
+
+class SecurityBoundaryTest extends TestCase
+{
+    public function createApplication(): Application
+    {
+        $app = require __DIR__.'/../../bootstrap/app.php';
+        $app->afterBootstrapping(LoadConfiguration::class, function ($app) {
+            $app['config']->set(['database.default'=>'sqlite','database.connections.sqlite.database'=>':memory:',
+                'cache.default'=>'array','logging.default'=>'null','mobile_auth.enabled'=>true,'performance.collect_device_statistics'=>false]);
+        });
+        $app->make(Kernel::class)->bootstrap();
+        return $app;
+    }
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->assertSame(':memory:', DB::connection()->getDatabaseName());
+        Http::preventStrayRequests(); Cache::flush();
+        Schema::create('categories', function ($t) {$t->id();$t->string('name');});
+        Schema::create('payment_methods', function ($t) {$t->id();$t->string('name');$t->string('type');$t->timestamps();});
+        Schema::create('settings', function ($t) {$t->id();$t->string('name');$t->text('value')->nullable();$t->string('context')->nullable();$t->nullableMorphs('settingable');$t->timestamps();});
+        Schema::create('donations', function ($t) {
+            $t->id();$t->unsignedBigInteger('category_id')->nullable();$t->unsignedBigInteger('payment_method_id')->nullable();
+            $t->string('email');$t->string('name')->nullable();$t->string('payment_gateway')->nullable();
+            $t->string('status')->default('pending');$t->string('currency')->default('USD');$t->timestamps();
+        });
+        foreach (['2026_12_01_000001_bind_donations_to_provider_reference.php','2024_08_17_084740_create_transactions_table.php',
+            '2026_09_12_190000_create_mobile_accounts_tables.php','2019_12_14_000001_create_personal_access_tokens_table.php'] as $file) {
+            (require database_path('migrations/'.$file))->up();
+        }
+    }
+    private function donation(string $ref, string $gateway='sslcommerz', string $email='owner@example.test'): Donation
+    {
+        $d=Donation::create(['email'=>$email,'currency'=>'USD','payment_gateway'=>$gateway,'status'=>'pending']);
+        $d->forceFill(['payment_reference'=>$ref])->save();
+        $d->transaction()->create(['amount'=>25,'date'=>now()]); return $d;
+    }
+    public function test_public_settings_do_not_expose_the_ai_secret_or_collect_device_addresses(): void
+    {
+        $settings=array_fill_keys(['company_name','address','app_logo','donation_banner','google_map_key','zakat_nisab',
+            'show_donation_banner','show_donation_icon','ramadan_schedule','currency_symbol','zakat_description','haram_description'],'');
+        $settings['islamic_name_api_key']=encrypt('synthetic-private-ai-key');
+        $service=Mockery::mock(SettingService::class);$service->shouldReceive('getCachedFormattedSettings')->once()->andReturn($settings);
+        $this->app->instance(SettingService::class,$service);
+        $r=$this->getJson('/api/settings')->assertOk()->assertJsonPath('data.ai_available',true)->assertJsonMissingPath('data.islamic_name_api_key');
+        $this->assertStringNotContainsString('synthetic-private-ai-key',$r->getContent()); Http::assertNothingSent();
+        // No device_infos table exists: a collection attempt would fail this response.
+    }
+    public function test_payment_catalog_never_returns_a_secret_or_unknown_provider_key(): void
+    {
+        foreach (['stripe','paypal','razorpay','paystack','sslcommerz'] as $type) {
+            $m=new PaymentMethod(['name'=>$type,'type'=>$type]);
+            $m->setRelation('settings',collect([new Setting(['name'=>'api_key','value'=>$type==='paypal'?'public-id':'synthetic-server-key']),new Setting(['name'=>'api_secret','value'=>'synthetic-secret'])]));
+            $j=(new CustomerPaymentMethodResource($m))->resolve(Request::create('/'));
+            $this->assertArrayNotHasKey('api_secret',$j);$this->assertSame($type==='paypal'?'public-id':null,$j['api_key']);
+        }
+    }
+    public function test_dashboard_and_donation_history_require_authentication(): void
+    {
+        foreach (['dashboard','get-region-info','get-country-info','donation-list?email=owner@example.test'] as $route) {
+            $this->getJson('/api/'.$route)->assertUnauthorized();
+        }
+    }
+    public function test_donation_history_is_scoped_to_the_verified_bearer_owner(): void
+    {
+        $owner=MobileAccount::create(['name'=>'Owner','email'=>'owner@example.test','email_verified_at'=>now()]);
+        $other=$this->donation('other','stripe','other@example.test');$own=$this->donation('own','stripe');
+        $token=$owner->createToken('test',['mobile:account'],now()->addHour())->plainTextToken;
+        $headers=['Authorization'=>'Bearer '.$token];
+        $this->getJson('/api/donation-list?email=other@example.test',$headers)->assertOk()->assertJsonCount(1,'data')->assertJsonPath('data.0.id',$own->id)->assertJsonMissing(['id'=>$other->id]);
+        $owner->forceFill(['email_verified_at'=>null])->save();$this->getJson('/api/donation-list',$headers)->assertForbidden();
+    }
+    public function test_payment_facts_cannot_be_replayed_for_another_donation_or_amount(): void
+    {
+        $one=$this->donation('one');$two=$this->donation('two');$v=new PaymentVerification;
+        $this->assertFalse($v->complete('sslcommerz','one',$two->id,25,'USD'));
+        $this->assertFalse($v->complete('stripe','one',$one->id,25,'USD'));
+        $this->assertFalse($v->complete('sslcommerz','one',$one->id,1,'USD'));
+        $this->assertFalse($v->complete('sslcommerz','one',$one->id,25,'EUR'));
+        $this->assertSame('pending',$one->fresh()->status);
+        $this->assertTrue($v->complete('sslcommerz','one',$one->id,25,'USD'));
+        $this->assertTrue($v->complete('sslcommerz','one',$one->id,25,'USD'));
+        $this->assertSame('pending',$two->fresh()->status);$this->assertSame('completed',$one->fresh()->status);
+    }
+    public function test_ssl_callback_requires_provider_validation_and_browser_cancel_cannot_mutate_payment(): void
+    {
+        $d=$this->donation('known-transaction');$m=PaymentMethod::create(['name'=>'SSL','type'=>'sslcommerz']);
+        foreach (['api_key'=>'synthetic-store-id','api_secret'=>'synthetic-secret','payment_mode'=>'sandbox'] as $name=>$value) {$m->settings()->create(compact('name','value'));}
+        Http::fake(['sandbox.sslcommerz.com/*'=>Http::response(['status'=>'INVALID_TRANSACTION'])]);
+        $this->postJson('/api/donation/sslcommerz/ipn',['value_a'=>$d->id,'status'=>'VALID','val_id'=>'fake'])->assertUnprocessable();
+        $this->assertSame('pending',$d->fresh()->status);
+        Http::fake(['sandbox.sslcommerz.com/*'=>Http::response(['status'=>'VALIDATED','tran_id'=>'known-transaction','currency_amount'=>'25.00','currency_type'=>'USD'])]);
+        $this->postJson('/api/donation/sslcommerz/ipn',['value_a'=>$d->id,'val_id'=>'valid'])->assertOk()->assertJsonPath('status',true);
+        $this->post('/api/donation/sslcommerz/cancel',['value_a'=>$d->id])->assertRedirect();
+        $this->post('/api/donation/sslcommerz/fail',['value_a'=>$d->id])->assertRedirect();
+        $this->assertSame('completed',$d->fresh()->status);
+    }
+    public function test_dashboard_chat_uses_the_server_key_without_returning_it(): void
+    {
+        config(['services.groq.key'=>'synthetic-groq-secret','services.onemin.key'=>null]);
+        $s=Mockery::mock(SettingService::class);$s->shouldReceive('getCachedFormattedSettings')->once()->andReturn([]);$this->app->instance(SettingService::class,$s);
+        Http::fake(['api.groq.com/*'=>Http::response(['choices'=>[['message'=>['content'=>'Test reply']]]])]);
+        $this->postJson('/api/ai/chat',['message'=>'Test question'])->assertOk()->assertJsonPath('reply','Test reply')->assertDontSee('synthetic-groq-secret');
+        Http::assertSent(fn($r)=>$r->hasHeader('Authorization','Bearer synthetic-groq-secret'));
+    }
+    public function test_admin_login_is_rate_limited_before_password_queries(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/login', ['email' => 'invalid-address', 'password' => 'wrong'])->assertUnprocessable();
+        }
+        $this->postJson('/login', ['email' => 'invalid-address', 'password' => 'wrong'])->assertTooManyRequests();
+    }
+    public function test_image_upload_rejects_an_executable_extension_even_with_image_bytes(): void
+    {
+        $handler = new class { use \App\Concerns\FileHandler; };
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $handler->saveImage(\Illuminate\Http\UploadedFile::fake()->image('logo.php'));
+    }
+    public function test_valid_images_are_reencoded_with_a_server_chosen_extension(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake();
+        $handler = new class { use \App\Concerns\FileHandler; };
+        $result = $handler->saveImage(\Illuminate\Http\UploadedFile::fake()->image('logo.png'));
+        $this->assertTrue($result->success);
+        $this->assertStringEndsWith('.png', $result->path);
+        \Illuminate\Support\Facades\Storage::assertExists('public/'.$result->path);
+    }
+
+}

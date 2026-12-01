@@ -77,6 +77,8 @@ class StripeDonationController extends Controller
                 'metadata'    => ['donation_id' => $donation->id],
             ]);
 
+            $donation->forceFill(['payment_reference' => $session->id])->save();
+
             DB::commit();
 
             return response()->json([
@@ -86,7 +88,7 @@ class StripeDonationController extends Controller
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
+            return response()->json(['status' => false, 'message' => 'The payment service is temporarily unavailable.'], 500);
         }
     }
 
@@ -105,17 +107,18 @@ class StripeDonationController extends Controller
         try {
             $session = $stripe->checkout->sessions->retrieve($request->session_id);
 
-            if ($session->payment_status === 'paid') {
-                Donation::query()
-                    ->where('id', $request->donation_id)
-                    ->update(['status' => 'completed']);
+            if ($session->payment_status === 'paid' &&
+                (string) ($session->metadata->donation_id ?? '') === (string) $request->donation_id &&
+                app(\App\Services\Donation\PaymentVerification::class)->complete(
+                    'stripe', (string) $session->id, (int) $request->donation_id,
+                    $session->amount_total / 100, $session->currency)) {
 
                 return response()->json(['status' => true, 'message' => 'Payment verified.']);
             }
 
             return response()->json(['status' => false, 'message' => 'Payment not completed.']);
         } catch (\Exception $e) {
-            return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
+            return response()->json(['status' => false, 'message' => 'The payment service is temporarily unavailable.'], 500);
         }
     }
 }
