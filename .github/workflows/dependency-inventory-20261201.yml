@@ -1,0 +1,74 @@
+name: Full dependency inventory
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/dependency-inventory-20261201.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, gd, zip, pdo_mysql, bcmath, sqlite3, pdo_sqlite
+          tools: composer:v2
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+      - name: Inventory every tracked dependency manifest and upstream package metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, subprocess, urllib.request, re
+          root = pathlib.Path.cwd()
+          files = subprocess.check_output(['git', 'ls-files'], text=True).splitlines()
+          names = {'package.json','package-lock.json','composer.json','composer.lock','pubspec.yaml','pubspec.lock','Podfile','Podfile.lock','Gemfile','Gemfile.lock','pyproject.toml','Pipfile','Pipfile.lock','build.gradle','build.gradle.kts','settings.gradle','settings.gradle.kts','variables.gradle','gradle-wrapper.properties'}
+          inventory = [p for p in files if pathlib.Path(p).name in names or re.match(r'requirements.*\\.txt$', pathlib.Path(p).name)]
+          print('DEPENDENCY_FILES=' + json.dumps(inventory), flush=True)
+          def command(label, args, folder, accepted=(0,)):
+              result = subprocess.run(args, cwd=root/folder, text=True, capture_output=True, timeout=600)
+              if result.returncode not in accepted:
+                  print(label + '_ERROR=' + json.dumps({'exit':result.returncode,'message':result.stderr[-3000:]}), flush=True)
+                  return None
+              try:
+                  value = json.loads(result.stdout)
+              except Exception:
+                  print(label + '_ERROR=' + json.dumps({'exit':result.returncode,'message':result.stderr[-3000:],'output':result.stdout[-3000:]}), flush=True)
+                  return None
+              print(label + '=' + json.dumps(value, separators=(',',':')), flush=True)
+              return value
+          command('SERVER_NPM_OUTDATED', ['npm','outdated','--json'], 'server', (0,1))
+          command('TV_NPM_OUTDATED', ['npm','outdated','--json'], 'tv', (0,1))
+          command('COMPOSER_OUTDATED', ['composer','--no-plugins','outdated','--locked','--direct','--format=json','--no-interaction'], 'server')
+          command('PUB_OUTDATED', ['flutter','pub','outdated','--json'], 'mobile')
+          for label, url in [('FLUTTER_RELEASES','https://storage.googleapis.com/flutter_infra_release/flutter/releases/releases_linux.json'),('NODE_RELEASES','https://nodejs.org/dist/index.json')]:
+              try:
+                  with urllib.request.urlopen(url, timeout=30) as response:
+                      data = json.load(response)
+                  if label == 'FLUTTER_RELEASES':
+                      stable = data['current_release']['stable']
+                      value = next(r for r in data['releases'] if r['hash'] == stable)
+                  else:
+                      value = next(r for r in data if r.get('lts'))
+                  print(label + '=' + json.dumps(value), flush=True)
+              except Exception as error:
+                  print(label + '_ERROR=' + json.dumps({'type':type(error).__name__}), flush=True)
+          native = {}
+          for path in inventory:
+              if pathlib.Path(path).name in {'build.gradle','build.gradle.kts','settings.gradle','settings.gradle.kts','variables.gradle','gradle-wrapper.properties','Podfile'}:
+                  native[path] = (root/path).read_text()
+          print('NATIVE_BUILD_MANIFESTS=' + json.dumps(native, separators=(',',':')), flush=True)
+          PY
