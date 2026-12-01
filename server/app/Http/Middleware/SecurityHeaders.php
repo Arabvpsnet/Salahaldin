@@ -20,7 +20,7 @@ final class SecurityHeaders
         if ($request->isSecure() && app()->environment('production')) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
         }
-        if ($request->is('api/mobile/auth/*') || $request->is('api/mobile/preferences*')) {
+        if ($request->is('api/mobile/*', 'api/donation*', 'api/dashboard', 'api/get-region-info', 'api/get-country-info')) {
             $response->headers->set('Cache-Control', 'no-store, private');
         }
         return $response;

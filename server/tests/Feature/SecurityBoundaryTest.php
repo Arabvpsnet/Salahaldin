@@ -84,7 +84,7 @@ class SecurityBoundaryTest extends TestCase
         $other=$this->donation('other','stripe','other@example.test');$own=$this->donation('own','stripe');
         $token=$owner->createToken('test',['mobile:account'],now()->addHour())->plainTextToken;
         $headers=['Authorization'=>'Bearer '.$token];
-        $this->getJson('/api/donation-list?email=other@example.test',$headers)->assertOk()->assertJsonCount(1,'data')->assertJsonPath('data.0.id',$own->id)->assertJsonMissing(['id'=>$other->id]);
+        $this->getJson('/api/donation-list?email=other@example.test',$headers)->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertJsonCount(1,'data')->assertJsonPath('data.0.id',$own->id)->assertJsonMissing(['id'=>$other->id]);
         $owner->forceFill(['email_verified_at'=>null])->save();$this->getJson('/api/donation-list',$headers)->assertForbidden();
     }
     public function test_payment_facts_cannot_be_replayed_for_another_donation_or_amount(): void
@@ -117,8 +117,8 @@ class SecurityBoundaryTest extends TestCase
         config(['services.groq.key'=>'synthetic-groq-secret','services.onemin.key'=>null]);
         $s=Mockery::mock(SettingService::class);$s->shouldReceive('getCachedFormattedSettings')->once()->andReturn([]);$this->app->instance(SettingService::class,$s);
         Http::fake(['api.groq.com/*'=>Http::response(['choices'=>[['message'=>['content'=>'Test reply']]]])]);
-        $this->postJson('/api/ai/chat',['message'=>'Test question'])->assertOk()->assertJsonPath('reply','Test reply')->assertDontSee('synthetic-groq-secret');
-        Http::assertSent(fn($r)=>$r->hasHeader('Authorization','Bearer synthetic-groq-secret'));
+        $this->postJson('/api/ai/chat',['message'=>'Test question', 'history'=>[['role'=>'user','content'=>'Earlier question'],['role'=>'assistant','content'=>'Earlier answer']]])->assertOk()->assertJsonPath('reply','Test reply')->assertDontSee('synthetic-groq-secret');
+        Http::assertSent(fn($r)=>$r->hasHeader('Authorization','Bearer synthetic-groq-secret') && count($r['messages']) === 4 && $r['messages'][1]['content'] === 'Earlier question');
     }
     public function test_admin_login_is_rate_limited_before_password_queries(): void
     {
@@ -141,6 +141,20 @@ class SecurityBoundaryTest extends TestCase
         $this->assertTrue($result->success);
         $this->assertStringEndsWith('.png', $result->path);
         \Illuminate\Support\Facades\Storage::assertExists('public/'.$result->path);
+    }
+
+    public function test_ai_limit_blocks_another_provider_call(): void
+    {
+        config(['services.groq.key' => 'synthetic-key', 'services.onemin.key' => null]);
+        $service = Mockery::mock(SettingService::class);
+        $service->shouldReceive('getCachedFormattedSettings')->times(5)->andReturn([]);
+        $this->app->instance(SettingService::class, $service);
+        Http::fake(['api.groq.com/*' => Http::response(['choices' => [['message' => ['content' => 'Reply']]]])]);
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/ai/chat', ['message' => 'Question'])->assertOk();
+        }
+        $this->postJson('/api/ai/chat', ['message' => 'Question'])->assertTooManyRequests();
+        Http::assertSentCount(5);
     }
 
 }

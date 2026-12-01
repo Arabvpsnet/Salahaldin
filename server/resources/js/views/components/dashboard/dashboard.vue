@@ -552,7 +552,10 @@ const sendMessage = async () => {
     isTyping.value = true;
     scrollToBottom();
     try {
-        const { data } = await Axios.post('api/ai/chat', { message: text });
+        const { data } = await Axios.post('api/ai/chat', {
+            message: text,
+            history: messages.value.slice(0, -1).slice(-10).map(({ role, content }) => ({ role, content: content.slice(0, 1000) })),
+        });
         if (!data.success) throw new Error(data.error ?? 'AI service unavailable.');
         const reply = data.reply ?? '';
         messages.value.push({ role: 'assistant', content: reply });

@@ -65,7 +65,13 @@ class AIChatController extends Controller
 
     public function chat(Request $request)
     {
-        $request->validate(['message' => 'required|string|max:500']);
+        $data = $request->validate([
+            'message' => 'required|string|max:500',
+            'history' => 'sometimes|array|max:10',
+            'history.*' => 'array:role,content',
+            'history.*.role' => 'required|in:user,assistant',
+            'history.*.content' => 'required|string|max:1000',
+        ]);
 
         try {
             $reply = $this->aiChat([
@@ -73,7 +79,8 @@ class AIChatController extends Controller
                     'role' => 'system',
                     'content' => 'You are SalaTime AI, a knowledgeable Islamic scholar assistant. Answer questions about Islam, Quran, Hadith, prayer, fiqh, Islamic history, halal/haram, duas, and Islamic lifestyle. Be respectful, accurate, and cite Quranic verses or hadith references when relevant. Include Arabic text for prayers and duas with English translation. Keep answers helpful, clear, and concise. If asked about unrelated topics, politely redirect to Islamic subjects.',
                 ],
-                ['role' => 'user', 'content' => $request->message],
+                ...($data['history'] ?? []),
+                ['role' => 'user', 'content' => $data['message']],
             ], 600);
 
             return response()->json(['success' => true, 'reply' => $reply]);
