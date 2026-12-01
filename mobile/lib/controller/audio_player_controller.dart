@@ -289,7 +289,7 @@ class AudioPlayerController extends GetxController {
     }));
     if (!indexed) throw StateError('Cannot save recording metadata');
     await _recitationCache.download(source);
-    await loadAudioList(reciterId);
+    await loadAudioList(reciterId, preservePlayback: true);
   }
 
   Future<void> removeOfflineSurah(int chapter, String reciterId) async {
@@ -298,7 +298,7 @@ class AudioPlayerController extends GetxController {
     await _recitationCache.remove(source);
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_savedPrefix + QuranRecitationCache.audioFilename(source));
-    await loadAudioList(reciterId);
+    await loadAudioList(reciterId, preservePlayback: true);
   }
 
   // The bundled chapter catalogue keeps names localized without waiting for
@@ -420,12 +420,12 @@ class AudioPlayerController extends GetxController {
   //   }
   // }
 
-  Future<void> loadAudioList(String id) async {
+  Future<void> loadAudioList(String id, {bool preservePlayback = false}) async {
     await fetchAudio(id);
 
     // Cast the AudioHandler to AudioPlayerHandler to access loadAudioFromApi
     if (_audioHandler is AudioPlayerHandler) {
-      await (_audioHandler).loadAudioFromApi(audioData);
+      await (_audioHandler).loadAudioFromApi(audioData, preservePlayback: preservePlayback);
     } else {
       throw Exception('AudioHandler is not an instance of AudioPlayerHandler');
     }
@@ -453,14 +453,16 @@ class AudioPlayerController extends GetxController {
             milliseconds: audioDuration ?? 0,
           ), // Ensure this is a Duration
           artUri: Uri.tryParse(audio['reciter_avatar'] ?? ''),
-          extras: {'chapterId': audio['chapter_id']},
+          extras: {'chapterId': audio['chapter_id'], 'sourceUrl': audio['source_url'] ?? audio['path']},
         );
         audioList.add(mediaItem);
       }
 
       // Inside the loadAudioList method, after setting currentMediaItem
       if (audioList.isNotEmpty) {
-        currentMediaItem.value = audioList[0];
+        currentMediaItem.value = preservePlayback
+            ? (_audioHandler.mediaItem.value ?? audioList[0])
+            : audioList[0];
         await _audioHandler.updateQueue(audioList.toList());
       }
     } catch (e) {

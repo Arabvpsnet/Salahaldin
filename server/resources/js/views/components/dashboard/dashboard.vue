@@ -361,11 +361,11 @@
 
                 <div class="chat-input-area">
                     <div class="chat-input-wrap" :class="{ 'chat-input-wrap--disabled': !aiAvailable }">
-                        <textarea ref="inputRef" v-model="userInput" class="chat-input"
+                        <textarea ref="inputRef" v-model="userInput" class="chat-input" maxlength="500"
                             :placeholder="aiAvailable ? $t('dashboard.chat.placeholder_ready') : $t('dashboard.chat.placeholder_waiting')"
                             :disabled="!aiAvailable || isTyping" rows="1"
                             @keydown.enter.exact.prevent="sendMessage" @input="autoResize"></textarea>
-                        <button class="chat-send-btn" @click="sendMessage" :disabled="isTyping || !userInput.trim() || !aiAvailable">
+                        <button class="chat-send-btn" @click="sendMessage" :disabled="isTyping || !userInput.trim() || userInput.length > 500 || !aiAvailable">
                             <svg width="15" height="15" viewBox="0 0 20 20" fill="none">
                                 <path d="M2 10L18 2L12 18L10 11L2 10Z" fill="currentColor"/>
                             </svg>
@@ -545,7 +545,7 @@ const formatMessage = (text) => {
 };
 const sendMessage = async () => {
     const text = userInput.value.trim();
-    if (!text || isTyping.value || !aiAvailable.value) return;
+    if (!text || text.length > 500 || isTyping.value || !aiAvailable.value) return;
     messages.value.push({ role: 'user', content: text });
     userInput.value = '';
     if (inputRef.value) inputRef.value.style.height = 'auto';
