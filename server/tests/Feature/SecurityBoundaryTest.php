@@ -192,4 +192,21 @@ class SecurityBoundaryTest extends TestCase
         $this->assertSame('pending', $other->fresh()->status);
     }
 
+    public function test_rejected_settings_image_preserves_the_existing_file(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake();
+        \Illuminate\Support\Facades\Storage::put('public/logo/current.png', 'original-image');
+        Setting::create(['name' => 'app_logo', 'context' => 'app', 'value' => '/storage/logo/current.png']);
+        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('logo.php', 'not-an-image');
+        $request = Request::create('/settings', 'POST', [], [], ['app_logo' => $file]);
+        $this->app->instance('request', $request);
+        try {
+            (new SettingService)->update();
+            $this->fail('Invalid image should be rejected.');
+        } catch (\Illuminate\Validation\ValidationException $error) {
+            \Illuminate\Support\Facades\Storage::assertExists('public/logo/current.png');
+            $this->assertSame('original-image', \Illuminate\Support\Facades\Storage::get('public/logo/current.png'));
+        }
+    }
+
 }

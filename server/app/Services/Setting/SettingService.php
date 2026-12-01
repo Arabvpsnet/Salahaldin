@@ -23,9 +23,9 @@ class SettingService extends BaseService
                     ->createSettingInstance($key, 'app');
 
                 if (request()->file($key)) {
-                    $this->deleteImage(optional($setting)->value);
                     $settings[$key] = $this->uploadImage(request()
                         ->file($key), 'setting');
+                    $this->deleteImage(optional($setting)->value);
                 }
 
                 $this->setModel($setting);
