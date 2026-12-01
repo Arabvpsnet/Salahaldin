@@ -1,7 +1,6 @@
 <?php
 
 return [
-    'groq' => ['key' => env('GROQ_API_KEY')],
     'onemin' => ['key' => env('ONEMIN_API_KEY')],
 
     /*

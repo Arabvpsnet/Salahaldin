@@ -115,7 +115,7 @@ class SecurityBoundaryTest extends TestCase
     }
     public function test_dashboard_chat_uses_the_server_key_without_returning_it(): void
     {
-        config(['services.groq.key'=>'synthetic-groq-secret','services.onemin.key'=>null]);
+        config(['services.groq.api_key'=>'synthetic-groq-secret','services.onemin.key'=>null]);
         $s=Mockery::mock(SettingService::class);$s->shouldReceive('getCachedFormattedSettings')->once()->andReturn([]);$this->app->instance(SettingService::class,$s);
         Http::fake(['api.groq.com/*'=>Http::response(['choices'=>[['message'=>['content'=>'Test reply']]]])]);
         $this->postJson('/api/ai/chat',['message'=>'Test question', 'history'=>[['role'=>'user','content'=>'Earlier question'],['role'=>'assistant','content'=>'Earlier answer']]])->assertOk()->assertJsonPath('reply','Test reply')->assertDontSee('synthetic-groq-secret');
@@ -146,7 +146,7 @@ class SecurityBoundaryTest extends TestCase
 
     public function test_ai_limit_blocks_another_provider_call(): void
     {
-        config(['services.groq.key' => 'synthetic-key', 'services.onemin.key' => null]);
+        config(['services.groq.api_key' => 'synthetic-key', 'services.onemin.key' => null]);
         $service = Mockery::mock(SettingService::class);
         $service->shouldReceive('getCachedFormattedSettings')->times(5)->andReturn([]);
         $this->app->instance(SettingService::class, $service);
@@ -206,6 +206,32 @@ class SecurityBoundaryTest extends TestCase
         } catch (\Illuminate\Validation\ValidationException $error) {
             \Illuminate\Support\Facades\Storage::assertExists('public/logo/current.png');
             $this->assertSame('original-image', \Illuminate\Support\Facades\Storage::get('public/logo/current.png'));
+        }
+    }
+
+    public function test_environment_groq_key_reaches_settings_and_the_server_proxy(): void
+    {
+        $repository = \Illuminate\Support\Env::getRepository();
+        $previous = env('GROQ_API_KEY');
+        $repository->set('GROQ_API_KEY', 'synthetic-environment-key');
+        try {
+            $services = require config_path('services.php');
+            config(['services' => $services, 'services.onemin.key' => null]);
+            $this->assertSame('synthetic-environment-key', config('services.groq.api_key'));
+            $settings = array_fill_keys(['company_name','address','app_logo','donation_banner','google_map_key',
+                'zakat_nisab','show_donation_banner','show_donation_icon','ramadan_schedule','currency_symbol',
+                'zakat_description','haram_description'], '');
+            $service = Mockery::mock(SettingService::class);
+            $service->shouldReceive('getCachedFormattedSettings')->twice()->andReturn($settings);
+            $this->app->instance(SettingService::class, $service);
+            Http::fake(['api.groq.com/*' => Http::response(['choices' => [['message' => ['content' => 'Configured reply']]]])]);
+            $this->getJson('/api/settings')->assertOk()->assertJsonPath('data.ai_available', true)
+                ->assertDontSee('synthetic-environment-key');
+            $this->postJson('/api/ai/chat', ['message' => 'Question'])->assertOk()->assertJsonPath('reply', 'Configured reply');
+            Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer synthetic-environment-key'));
+        } finally {
+            $repository->clear('GROQ_API_KEY');
+            if ($previous !== null) $repository->set('GROQ_API_KEY', $previous);
         }
     }
 

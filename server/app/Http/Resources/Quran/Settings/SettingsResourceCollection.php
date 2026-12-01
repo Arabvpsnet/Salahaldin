@@ -16,7 +16,7 @@ class SettingsResourceCollection extends ResourceCollection
             'app_logo' => url($this->resource['app_logo']),
             'donation_banner' => url($this->resource['donation_banner']),
             'google_map_key' => $this->safeDecrypt($this->resource['google_map_key']),
-            'ai_available' => (bool) (config('services.onemin.key') ?: config('services.groq.key') ?: ($this->resource['islamic_name_api_key'] ?? null)),
+            'ai_available' => (bool) (config('services.onemin.key') ?: config('services.groq.api_key') ?: ($this->resource['islamic_name_api_key'] ?? null)),
             'zakat_nisab' => floatval($this->resource['zakat_nisab']),
             'show_donation_banner' => $this->resource['show_donation_banner'] == 1,
             'show_donation_icon' => $this->resource['show_donation_icon'] == 1,

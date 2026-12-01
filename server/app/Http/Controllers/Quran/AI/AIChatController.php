@@ -20,7 +20,7 @@ class AIChatController extends Controller
         $settings = $this->service->getCachedFormattedSettings();
 
         $oneMinKey = config('services.onemin.key');
-        $apiKey = $oneMinKey ?: config('services.groq.key')
+        $apiKey = $oneMinKey ?: config('services.groq.api_key')
             ?: $this->safeDecrypt($settings['islamic_name_api_key'] ?? '');
         if (! is_string($apiKey) || $apiKey === '') {
             throw new \RuntimeException('AI is not configured.');
