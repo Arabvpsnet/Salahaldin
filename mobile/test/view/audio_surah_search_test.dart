@@ -21,7 +21,7 @@ class _Audio extends AudioPlayerController {
   MediaItem? played;
   int loads = 0;
   @override
-  Future<void> loadAudioList(String id) async {
+  Future<void> loadAudioList(String id, {bool preservePlayback = false}) async {
     loads++;
     audioData = [
       for (final item in originalQueue) {'path': item.id},
