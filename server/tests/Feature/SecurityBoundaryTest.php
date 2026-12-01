@@ -217,7 +217,7 @@ class SecurityBoundaryTest extends TestCase
         try {
             $services = require config_path('services.php');
             config(['services' => $services, 'services.onemin.key' => null]);
-            $this->assertSame('synthetic-environment-key', config('services.groq.api_key'));
+            $this->assertTrue(hash_equals('synthetic-environment-key', (string) config('services.groq.api_key')), 'The isolated environment key must reach the configured provider.');
             $settings = array_fill_keys(['company_name','address','app_logo','donation_banner','google_map_key',
                 'zakat_nisab','show_donation_banner','show_donation_icon','ramadan_schedule','currency_symbol',
                 'zakat_description','haram_description'], '');
