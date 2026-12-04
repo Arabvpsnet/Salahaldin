@@ -15,7 +15,7 @@ import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Version-pinned adapter for flutter_local_notifications 17.2.4's cache.
+/** Version-pinned adapter for flutter_local_notifications 18.0.1's cache.
  * Persists a calculated reserve once instead of scheduling and rewriting it per row. */
 public final class SalaTimePrayerScheduleBatch {
     private static final int TEST_ID = 1999000001;

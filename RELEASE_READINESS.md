@@ -1,8 +1,15 @@
 # Salahaldin — release readiness and security gates
 
-Updated 2026-11-21. This is an **integration release candidate**, not authorization to publish.
+Updated 2026-12-04. This is an **integration release candidate**, not authorization to publish.
 
-## Verified automated checks
+## Consolidation status (2026-12-04)
+
+- `main` contains all three applications. PR #43 (19 proposals, nine security/privacy fixes, Symfony and Laravel 13.44.1 updates, licensed Quran editions) passed all seven workflows at e021edb and is consolidated with #63 and the remaining safe Dependabot updates on `integration/consolidation-2026-12`.
+- Deferred on purpose: Capacitor 9 (#69–#72). It requires Node 24, AGP 9.2.1, Gradle 9.5.1 and raises Android minSdk from 24 to 26, which drops Android 7 TV boxes. Decide the supported mosque TV hardware first.
+- The mobile app still defaults to the upstream `https://salatime.net` API and the upstream Firebase project `salatime-e3ed1`. Production builds must pass `--dart-define=SALATIME_API_URL=...` and use a project-owned Firebase configuration (see item 2).
+- No vetted mosque schedule exists in `server/storage/app/prayer/schedules/`, so the TV falls back to estimated astronomical times.
+
+## Earlier verified automated checks (2026-11-21)
 
 - GitHub Actions workflow run 44915110212: TV npm, backend npm, Composer, and repository secret audits all passed on the preceding integration commit.
 - Workflow run 44915108313: Flutter analysis/tests, TV typecheck/tests/build, and API syntax/contract checks passed.
@@ -12,7 +19,7 @@ Updated 2026-11-21. This is an **integration release candidate**, not authorizat
 
 ## Required before production launch
 
-1. **Branch consolidation:** review stacked PRs #10, #12, #13 and this release-hardening PR, reconcile with #5, #7 and #8, and complete all CI checks on the actual final candidate. `main` is currently only a bootstrap README.
+1. **Branch consolidation:** merge the consolidation PR after all CI checks pass on its final head, then delete branches whose work it contains.
 2. **Signing and identity:** confirm final Android TV and mobile package IDs, Google Play listing ownership, production signing keystore, and release versionCode/versionName. TV still uses the original upstream Android applicationId `dz.filinodz.sakina`; mobile still uses `net.salatime.app`. Do **not** change package IDs blindly because installed-app upgrades and Play ownership depend on them.
 3. **Native builds:** verify signed Android app bundles, Android TV APK, and iOS build/entitlements on actual devices. Debug APK success does not prove release signing or store acceptance.
 4. **Native behavior:** test notifications/exact alarms, audio in background, TV boot recovery, network failure and offline Quran playback, time-zone and DST rollover, high-latitude Ramadan timetables, accessibility and RTL.

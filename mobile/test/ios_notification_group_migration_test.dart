@@ -1,3 +1,4 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'helper/prayer_notification_scheduler_test.dart' show SchedulerHarness;
 // The plugin binds its platform singleton once per test isolate.
 // Keep this iOS migration separate from the Android scheduler suite.
 void main() {
+  setUp(IOSFlutterLocalNotificationsPlugin.registerWith);
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(LocalPrayerCalculator.initializeTimeZones);
   late SchedulerHarness harness;

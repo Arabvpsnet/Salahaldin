@@ -3,9 +3,9 @@ import 'package:get/get.dart';
 import 'package:salatime/util/dimensions.dart';
 import 'package:salatime/util/styles.dart';
 
-Widget tabBarButton(String label, BuildContext context) {
+Widget tabBarButton(String label, BuildContext context, {bool expand = true}) {
   return Container(
-    width: double.infinity,
+    width: expand ? double.infinity : null,
     padding: const EdgeInsets.symmetric(
       vertical: Dimensions.PADDING_SIZE_SMALL,
       horizontal: Dimensions.PADDING_SIZE_SMALL,

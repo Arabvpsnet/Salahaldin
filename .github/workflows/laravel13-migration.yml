@@ -11,6 +11,10 @@ on:
       - 'server/lang/**'
       - 'server/phpunit.xml'
       - '.github/workflows/laravel13-migration.yml'
+  pull_request:
+    paths:
+      - 'server/**'
+      - '.github/workflows/laravel13-migration.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +22,18 @@ jobs:
   migrate-laravel:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: salahaldin_test
+          MYSQL_ROOT_HOST: '%'
+        ports:
+          - 127.0.0.1:3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=5s --health-timeout=3s --health-retries=30
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
@@ -35,4 +51,15 @@ jobs:
           composer audit --locked
           php artisan --version
           php artisan route:list --json > /tmp/routes.json
-          php artisan test --stop-on-failure
+          touch .env.testing
+          php artisan test --filter=SecurityBoundaryTest --fail-on-warning
+          php artisan test --fail-on-warning --exclude-group=installation
+      - name: Verify clean install and repeat seeding on an empty MySQL database
+        working-directory: server
+        env:
+          SALATIME_INSTALL_TESTS: 'true'
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: salahaldin_test
+          DB_USERNAME: root
+        run: php artisan test --group=installation --fail-on-warning --fail-on-skipped

@@ -14,7 +14,7 @@ import com.example.zabi.PrayerWidgetProvider;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Compatibility adapter for flutter_local_notifications 17.2.4's persisted alarms.
+/** Compatibility adapter for flutter_local_notifications 18.0.1's persisted alarms.
  * Same package permits calling its rescheduler without reflection or a fork.
  * Covered by native tests; review when upgrading the notifications plugin.
  */

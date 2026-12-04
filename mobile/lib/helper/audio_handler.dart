@@ -1,5 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:async';
+
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
@@ -7,9 +9,6 @@ import 'package:just_audio/just_audio.dart';
 class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
   final AudioPlayer _player;
   final List<MediaItem> _mediaItems = [];
-  final ConcatenatingAudioSource _playlist = ConcatenatingAudioSource(
-    children: [],
-  );
 
   AudioPlayerHandler({AudioPlayer? player})
     : _player = player ?? AudioPlayer() {
@@ -29,9 +28,18 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
   }
 
   // Load audio fetched from API into the audio player
-  Future<void> loadAudioFromApi(List<dynamic> audioData) async {
+  Future<void> loadAudioFromApi(List<dynamic> audioData, {bool preservePlayback = false}) async {
+    final previous = preservePlayback ? mediaItem.value : null;
+    final chapter = previous?.extras?['chapterId'];
+    final sourceUrl = previous?.extras?['sourceUrl'];
+    final previousIndex = previous == null ? -1 : audioData.indexWhere((audio) =>
+        sourceUrl != null
+            ? (audio['source_url'] ?? audio['path']) == sourceUrl
+            : (chapter != null ? audio['chapter_id'] == chapter : audio['path'] == previous.id));
+    final keepPosition = previousIndex >= 0;
+    final resumePosition = keepPosition ? _player.position : Duration.zero;
+    final wasPlaying = keepPosition && _player.playing;
     _mediaItems.clear();
-    await _playlist.clear();
     final sources = <AudioSource>[];
 
     for (var audio in audioData) {
@@ -45,13 +53,23 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
         artist: audio['reciter_name'] ?? 'Unknown Artist',
         duration: Duration(milliseconds: audio['duration'] ?? 0),
         artUri: Uri.tryParse(audio['reciter_avatar'] ?? ''),
-        extras: {'chapterId': audio['chapter_id']},
+        extras: {'chapterId': audio['chapter_id'], 'sourceUrl': audio['source_url'] ?? audio['path']},
       );
       _mediaItems.add(mediaItem);
     }
-    await _playlist.addAll(sources);
+    final playlist = ConcatenatingAudioSource(children: sources);
     try {
-      await _player.setAudioSource(_playlist);
+      await _player.setAudioSource(playlist,
+        initialIndex: keepPosition ? previousIndex : 0,
+        initialPosition: resumePosition,
+      );
+      if (keepPosition) {
+        if (wasPlaying && !_player.playing) {
+          unawaited(_player.play());
+        } else if (!wasPlaying && _player.playing) {
+          await _player.pause();
+        }
+      }
     } catch (e) {
       if (kDebugMode) {
         print('Error setting audio source: $e');
@@ -60,7 +78,7 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
     queue.add(List<MediaItem>.unmodifiable(_mediaItems));
 
     if (_mediaItems.isNotEmpty) {
-      mediaItem.add(_mediaItems[0]);
+      mediaItem.add(_mediaItems[keepPosition ? previousIndex : 0]);
     }
   }
 

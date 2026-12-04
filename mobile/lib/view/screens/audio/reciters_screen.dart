@@ -176,10 +176,10 @@ class _ReciterScreenState extends State<ReciterScreen> {
     final moshafs = _controller.moshafListFor(reciter.id!);
     if (moshafs.length > 1) {
       Get.bottomSheet(
-        Container(
+        Material(
           color: Theme.of(context).cardColor,
-          padding: const EdgeInsets.all(Dimensions.PADDING_SIZE_DEFAULT),
           child: ListView.builder(
+            padding: const EdgeInsets.all(Dimensions.PADDING_SIZE_DEFAULT),
             shrinkWrap: true,
             itemCount: moshafs.length,
             itemBuilder: (context, i) => ListTile(

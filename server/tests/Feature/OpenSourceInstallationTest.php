@@ -7,8 +7,10 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
+#[Group('installation')]
 class OpenSourceInstallationTest extends TestCase
 {
     public function test_empty_installation_and_repeat_seed_never_create_personal_data(): void

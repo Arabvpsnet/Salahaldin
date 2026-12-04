@@ -6,7 +6,7 @@ import 'notification_sound_catalog.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-// Adapter pinned to flutter_local_notifications 17.2.4, like the native cache.
+// Adapter pinned to flutter_local_notifications 18.0.1, like the native cache.
 // ignore: implementation_imports
 import 'package:flutter_local_notifications/src/platform_specifics/android/method_channel_mappers.dart';
 // ignore: implementation_imports
@@ -151,7 +151,6 @@ class AdhanNotificationServiceImpl implements AdhanNotificationService {
 
     final DarwinInitializationSettings initializationSettingsDarwin =
         DarwinInitializationSettings(
-          onDidReceiveLocalNotification: _onDidReceiveLocalNotification,
           requestAlertPermission: requestPermissions,
           requestBadgePermission: false,
           requestSoundPermission: requestPermissions,
@@ -406,15 +405,6 @@ class AdhanNotificationServiceImpl implements AdhanNotificationService {
   @override
   Future<List<PendingNotificationRequest>> getPendingNotifications() async {
     return _flutterLocalNotificationsPlugin.pendingNotificationRequests();
-  }
-
-  void _onDidReceiveLocalNotification(
-    int id,
-    String? title,
-    String? body,
-    String? payload,
-  ) async {
-    // Implement your own local notification handler here
   }
 
   void _onDidReceiveNotificationResponse(

@@ -73,7 +73,7 @@ class SslCommerzDonationController extends Controller
             $transId = 'don' . $donation->id . '_' . now()->timestamp;
             $baseUrl = url('');
 
-            $http = new Client(['timeout' => 30, 'verify' => false]);
+            $http = new Client(['timeout' => 30]);
             $response = $http->post($this->initUrl($creds['mode']), [
                 'form_params' => [
                     'store_id'         => $creds['store_id'],
@@ -100,6 +100,8 @@ class SslCommerzDonationController extends Controller
 
             $result = json_decode($response->getBody(), true);
 
+            $donation->forceFill(['payment_reference' => $transId])->save();
+
             DB::commit();
 
             if (($result['status'] ?? '') === 'SUCCESS' && ! empty($result['GatewayPageURL'])) {
@@ -117,50 +119,51 @@ class SslCommerzDonationController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
+            return response()->json(['status' => false, 'message' => 'The payment service is temporarily unavailable.'], 500);
+        }
+    }
+
+    private function verifyCallback(Request $request): bool
+    {
+        $data = $request->validate(['val_id' => 'required|string|max:100', 'value_a' => 'required|integer|min:1']);
+        $creds = $this->credentials();
+        if (! $creds) return false;
+        try {
+            $base = $creds['mode'] === 'live' ? 'https://securepay.sslcommerz.com' : 'https://sandbox.sslcommerz.com';
+            $result = \Illuminate\Support\Facades\Http::acceptJson()->connectTimeout(3)->timeout(15)
+                ->get($base.'/validator/api/validationserverAPI.php', [
+                    'val_id' => $data['val_id'], 'store_id' => $creds['store_id'],
+                    'store_passwd' => $creds['store_password'], 'format' => 'json',
+                ])->throw()->json();
+            return in_array($result['status'] ?? '', ['VALID', 'VALIDATED'], true) &&
+                app(\App\Services\Donation\PaymentVerification::class)->complete(
+                    'sslcommerz', (string) ($result['tran_id'] ?? ''), (int) $data['value_a'],
+                    $result['currency_amount'] ?? null, $result['currency_type'] ?? null);
+        } catch (\Throwable $error) {
+            return false;
         }
     }
 
     public function success(Request $request)
     {
-        $donationId = $request->value_a;
-        $status     = $request->status;
-
-        if (in_array($status, ['VALID', 'VALIDATED']) && $donationId) {
-            Donation::query()->where('id', $donationId)->update(['status' => 'completed']);
-            return redirect('/?donation=ssl_success&donation_id=' . $donationId);
-        }
-
-        return redirect('/?donation=ssl_fail');
+        return $this->verifyCallback($request)
+            ? redirect('/?donation=ssl_success') : redirect('/?donation=ssl_fail');
     }
 
     public function fail(Request $request)
     {
-        $donationId = $request->value_a;
-        if ($donationId) {
-            Donation::query()->where('id', $donationId)->update(['status' => 'cancelled']);
-        }
+        // A browser redirect is not authenticated evidence of a provider state.
         return redirect('/?donation=cancelled');
     }
 
     public function cancel(Request $request)
     {
-        $donationId = $request->value_a;
-        if ($donationId) {
-            Donation::query()->where('id', $donationId)->update(['status' => 'cancelled']);
-        }
         return redirect('/?donation=cancelled');
     }
 
     public function ipn(Request $request)
     {
-        $donationId = $request->value_a;
-        $status     = $request->status;
-
-        if (in_array($status, ['VALID', 'VALIDATED']) && $donationId) {
-            Donation::query()->where('id', $donationId)->update(['status' => 'completed']);
-        }
-
-        return response()->json(['status' => true]);
+        $verified = $this->verifyCallback($request);
+        return response()->json(['status' => $verified], $verified ? 200 : 422);
     }
 }

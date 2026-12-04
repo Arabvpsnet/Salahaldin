@@ -18,7 +18,7 @@ import java.util.TimeZone;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Adapter for flutter_local_notifications 17.2.4. Its cache remains the single
+/** Adapter for flutter_local_notifications 18.0.1. Its cache remains the single
  * source of pending notifications; only SalaTime prayer PendingIntents are routed here. */
 public final class SalaTimePrayerAlarms {
     static final String STORE = "scheduled_notifications";

@@ -170,8 +170,10 @@ class _AudioPlayerViewState extends State<AudioPlayerView> {
             builder: (context) {
               final chapter = mediaItem.extras?['chapterId'] as int?;
               if (chapter == null) return const SizedBox.shrink();
+              final saved = mediaItem.id.startsWith('file:');
+              final arabic = Localizations.localeOf(context).languageCode == 'ar';
               return IconButton(
-                tooltip: switch (Localizations.localeOf(context).languageCode) {
+                tooltip: saved ? (arabic ? 'حذف النسخة المحفوظة' : 'Remove download') : switch (Localizations.localeOf(context).languageCode) {
                   'da' => 'Download recitation til offline brug',
                   'tr' => 'Çevrimdışı dinlemek için indir',
                   'en' => 'Download for offline listening',
@@ -183,21 +185,24 @@ class _AudioPlayerViewState extends State<AudioPlayerView> {
                         height: 22,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Icon(mediaItem.id.startsWith('file:')
-                        ? Icons.offline_pin_outlined
+                    : Icon(saved
+                        ? Icons.delete_outline
                         : Icons.download_for_offline_outlined),
                 onPressed: _downloadingSurahs.contains(chapter)
                     ? null
                     : () async {
                         setState(() => _downloadingSurahs.add(chapter));
                         try {
-                          await _controller.downloadSurahForOffline(
-                            chapter, widget.reciterId.toString());
+                          if (saved) {
+                            await _controller.removeOfflineSurah(chapter, widget.reciterId.toString());
+                          } else {
+                            await _controller.downloadSurahForOffline(chapter, widget.reciterId.toString());
+                          }
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                Localizations.localeOf(context).languageCode == 'ar'
+                                saved ? (arabic ? 'حُذفت النسخة المحفوظة' : 'Download removed') : arabic
                                     ? 'حُفظت التلاوة للاستماع دون إنترنت'
                                     : 'Recitation downloaded for offline playback',
                               ),
@@ -208,7 +213,7 @@ class _AudioPlayerViewState extends State<AudioPlayerView> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                Localizations.localeOf(context).languageCode == 'ar'
+                                saved ? (arabic ? 'تعذر حذف النسخة المحفوظة' : 'Could not remove download') : arabic
                                     ? 'تعذر تحميل التلاوة'
                                     : 'Recitation download unavailable',
                               ),

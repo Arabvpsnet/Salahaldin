@@ -75,6 +75,8 @@ class RazorpayDonationController extends Controller
 
             $order = json_decode($response->getBody(), true);
 
+            $donation->forceFill(['payment_reference' => $order['id']])->save();
+
             DB::commit();
 
             return response()->json([
@@ -90,7 +92,7 @@ class RazorpayDonationController extends Controller
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
+            return response()->json(['status' => false, 'message' => 'The payment service is temporarily unavailable.'], 500);
         }
     }
 
@@ -116,13 +118,22 @@ class RazorpayDonationController extends Controller
                 return response()->json(['status' => false, 'message' => 'Invalid payment signature.'], 422);
             }
 
-            Donation::query()
-                ->where('id', $request->donation_id)
-                ->update(['status' => 'completed']);
+            $http = new Client(['timeout' => 15]);
+            $response = $http->get('https://api.razorpay.com/v1/payments/'.rawurlencode($request->razorpay_payment_id), [
+                'auth' => [$creds['key_id'], $creds['key_secret']],
+            ]);
+            $payment = json_decode($response->getBody(), true);
+            if (($payment['status'] ?? '') !== 'captured' || ! is_numeric($payment['amount'] ?? null) ||
+                ! hash_equals((string) $request->razorpay_order_id, (string) ($payment['order_id'] ?? '')) ||
+                ! app(\App\Services\Donation\PaymentVerification::class)->complete(
+                    'razorpay', (string) $payment['order_id'], (int) $request->donation_id,
+                    $payment['amount'] / 100, $payment['currency'] ?? null)) {
+                return response()->json(['status' => false, 'message' => 'Payment could not be verified.'], 422);
+            }
 
             return response()->json(['status' => true, 'message' => 'Payment verified successfully.']);
         } catch (\Exception $e) {
-            return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
+            return response()->json(['status' => false, 'message' => 'The payment service is temporarily unavailable.'], 500);
         }
     }
 }

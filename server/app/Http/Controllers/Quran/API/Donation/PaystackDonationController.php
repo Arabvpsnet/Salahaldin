@@ -74,6 +74,8 @@ class PaystackDonationController extends Controller
                 'date'   => now(),
             ]);
 
+            $donation->forceFill(['payment_reference' => $reference])->save();
+
             DB::commit();
 
             return response()->json([
@@ -87,7 +89,7 @@ class PaystackDonationController extends Controller
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
+            return response()->json(['status' => false, 'message' => 'The payment service is temporarily unavailable.'], 500);
         }
     }
 
@@ -114,17 +116,18 @@ class PaystackDonationController extends Controller
 
             $result = json_decode($response->getBody(), true);
 
-            if (($result['data']['status'] ?? '') === 'success') {
-                Donation::query()
-                    ->where('id', $request->donation_id)
-                    ->update(['status' => 'completed']);
+            if (($result['data']['status'] ?? '') === 'success' &&
+                is_numeric($result['data']['amount'] ?? null) &&
+                app(\App\Services\Donation\PaymentVerification::class)->complete(
+                    'paystack', (string) ($result['data']['reference'] ?? ''), (int) $request->donation_id,
+                    $result['data']['amount'] / 100, $result['data']['currency'] ?? null)) {
 
                 return response()->json(['status' => true, 'message' => 'Payment verified successfully.']);
             }
 
             return response()->json(['status' => false, 'message' => 'Payment not completed.']);
         } catch (\Exception $e) {
-            return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
+            return response()->json(['status' => false, 'message' => 'The payment service is temporarily unavailable.'], 500);
         }
     }
 }

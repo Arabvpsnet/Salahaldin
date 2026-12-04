@@ -36,7 +36,7 @@ class SettingsController extends Controller
         } catch (\Exception $exception) {
             return response()->json([
                 'status' => false,
-                'message' => $exception->getMessage(),
+                'message' => 'Settings are temporarily unavailable.',
                 'data' => [],
             ], 500);
         }
@@ -44,6 +44,9 @@ class SettingsController extends Controller
 
     public function getDeviceInfo($ipAddress)
     {
+        if (! config('performance.collect_device_statistics', false)) {
+            return $this;
+        }
         $osType = Agent::platform() == 0 ? 'Android' : Agent::platform();
 
         $existingDeviceInfo = DeviceInfo::where('os', $osType)

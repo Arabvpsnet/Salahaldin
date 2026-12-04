@@ -11,6 +11,11 @@ use Illuminate\Support\Facades\DB;
 
 class PaypalDonationController extends Controller
 {
+    protected function httpClient(): Client
+    {
+        return new Client(['timeout' => 30]);
+    }
+
     private function credentials(): ?array
     {
         $method = PaymentMethod::query()
@@ -88,7 +93,7 @@ class PaypalDonationController extends Controller
             ]);
 
             $base  = $this->baseUrl($creds['mode']);
-            $http  = new Client(['timeout' => 30]);
+            $http  = $this->httpClient();
             $token = $this->accessToken($http, $base, $creds['client_id'], $creds['secret']);
             $currency = strtoupper($request->currency ?? 'USD');
 
@@ -96,6 +101,7 @@ class PaypalDonationController extends Controller
                 'headers' => [
                     'Authorization' => "Bearer $token",
                     'Content-Type'  => 'application/json',
+                    'Prefer'        => 'return=representation',
                 ],
                 'json' => [
                     'intent'         => 'CAPTURE',
@@ -109,6 +115,8 @@ class PaypalDonationController extends Controller
 
             $order = json_decode($response->getBody(), true);
 
+            $donation->forceFill(['payment_reference' => $order['id']])->save();
+
             DB::commit();
 
             return response()->json([
@@ -118,7 +126,7 @@ class PaypalDonationController extends Controller
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
+            return response()->json(['status' => false, 'message' => 'The payment service is temporarily unavailable.'], 500);
         }
     }
 
@@ -136,30 +144,34 @@ class PaypalDonationController extends Controller
 
         try {
             $base  = $this->baseUrl($creds['mode']);
-            $http  = new Client(['timeout' => 30]);
+            $http  = $this->httpClient();
             $token = $this->accessToken($http, $base, $creds['client_id'], $creds['secret']);
-            $orderId = $request->order_id;
+            $orderId = rawurlencode($request->order_id);
 
             $response = $http->post("$base/v2/checkout/orders/$orderId/capture", [
                 'headers' => [
                     'Authorization' => "Bearer $token",
                     'Content-Type'  => 'application/json',
+                    'Prefer'        => 'return=representation',
                 ],
             ]);
 
             $result = json_decode($response->getBody(), true);
 
-            if (($result['status'] ?? '') === 'COMPLETED') {
-                Donation::query()
-                    ->where('id', $request->donation_id)
-                    ->update(['status' => 'completed']);
+            $unit = $result['purchase_units'][0] ?? [];
+            $capture = $unit['payments']['captures'][0] ?? [];
+            if (($result['status'] ?? '') === 'COMPLETED' && ($capture['status'] ?? '') === 'COMPLETED' &&
+                (string) ($unit['custom_id'] ?? '') === (string) $request->donation_id &&
+                app(\App\Services\Donation\PaymentVerification::class)->complete(
+                    'paypal', (string) ($result['id'] ?? ''), (int) $request->donation_id,
+                    $capture['amount']['value'] ?? null, $capture['amount']['currency_code'] ?? null)) {
 
                 return response()->json(['status' => true, 'message' => 'Payment captured successfully.']);
             }
 
             return response()->json(['status' => false, 'message' => 'Payment not completed.']);
         } catch (\Exception $e) {
-            return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
+            return response()->json(['status' => false, 'message' => 'The payment service is temporarily unavailable.'], 500);
         }
     }
 }

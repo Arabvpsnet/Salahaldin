@@ -1,3 +1,4 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:salatime/helper/adhan_notification_service_helper.dart';
 
 void main() {
+  setUp(IOSFlutterLocalNotificationsPlugin.registerWith);
   TestWidgetsFlutterBinding.ensureInitialized();
   test(
     'iOS receives an absolute UTC instant even if its named zone rules lag',

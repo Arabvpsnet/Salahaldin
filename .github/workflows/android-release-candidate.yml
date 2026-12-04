@@ -24,12 +24,12 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.41.8'
+          flutter-version: '3.47.9'
           channel: stable
           cache: true
       - name: Fetch locked Flutter dependencies
         working-directory: mobile
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
       - name: Analyze and compile Android debug APK without changing dependencies
         working-directory: mobile
         env:
@@ -38,7 +38,7 @@ jobs:
           flutter analyze --no-pub
           flutter build apk --debug --no-pub
       - name: Upload debug APK for QA
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: salahaldin-android-debug-qa
           path: mobile/build/app/outputs/flutter-apk/app-debug.apk

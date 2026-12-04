@@ -24,6 +24,16 @@ class RouteServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('admin-login', fn (Request $request) => [
+            Limit::perMinute(30)->by('admin-login-ip:'.$request->ip()),
+            Limit::perMinute(5)->by('admin-login:'.$request->ip().':'.hash('sha256', mb_strtolower((string) $request->input('email', '')))),
+        ]);
+
+        RateLimiter::for('ai', fn (Request $request) => [
+            Limit::perMinute(5)->by('ai-ip:'.$request->ip()),
+            Limit::perDay(1000)->by('ai-global'),
+        ]);
+
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user() instanceof \App\Models\Mobile\MobileAccount ? 'mobile:'.$request->user()->id : ($request->user()?->id ?: $request->ip()));
         });

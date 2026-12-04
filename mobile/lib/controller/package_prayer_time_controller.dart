@@ -35,6 +35,10 @@ class PrayerTimeController extends GetxController implements GetxService {
   final ApiClient apiClient;
   PrayerTimeController({required this.apiClient});
 
+  Future<List<Placemark>> reverseGeocode(double latitude, double longitude) {
+    return Geocoding().placemarkFromCoordinates(latitude, longitude);
+  }
+
   // local variable
   RxBool isprayerTimeLoading = false.obs;
   PrayerTimeModel? prayerTimeModel;
@@ -127,7 +131,7 @@ class PrayerTimeController extends GetxController implements GetxService {
     await prefs.setDouble(_automaticLatitudeKey, position.latitude);
     await prefs.setDouble(_automaticLongitudeKey, position.longitude);
     try {
-      final addressList = await placemarkFromCoordinates(
+      final addressList = await reverseGeocode(
         position.latitude,
         position.longitude,
       );
@@ -464,7 +468,7 @@ class PrayerTimeController extends GetxController implements GetxService {
       return;
     }
     try {
-      final addresses = await placemarkFromCoordinates(
+      final addresses = await reverseGeocode(
         lat,
         lng,
       ).timeout(const Duration(seconds: 5));

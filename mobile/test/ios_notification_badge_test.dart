@@ -1,3 +1,4 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -7,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:salatime/helper/adhan_notification_service_helper.dart';
 
 void main() {
+  setUp(IOSFlutterLocalNotificationsPlugin.registerWith);
   TestWidgetsFlutterBinding.ensureInitialized();
   test(
     'all prayer phases share one iOS thread without replacing pending IDs',

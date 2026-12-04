@@ -6,7 +6,10 @@ use Exception;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\Drivers\Gd\Driver as GdDriver;
+use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Interfaces\ImageInterface;
 
 trait FileHandler
 {
@@ -26,22 +29,26 @@ trait FileHandler
 
     public function saveImage(UploadedFile $file, $subdirectory = 'logo', $height = 300): object
     {
+        \Illuminate\Support\Facades\Validator::make(['image' => $file], [
+            'image' => ['required', 'file', 'max:10240',
+                'mimetypes:image/jpeg,image/png,image/webp,image/gif', 'extensions:jpg,jpeg,png,webp,gif'],
+        ])->validate();
+        $extension = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'][$file->getMimeType()];
         try {
-            $file_path = $subdirectory . '/' . uniqid() . '.' . $file->getClientOriginalExtension();
-            Storage::put($this->storage_prefix . '/' . $file_path, $this->makeImage($file, $height)->__toString(), 'public');
-            return (object)["success" => true, "message" => "File has been uploaded successfully", "path" => $file_path];
+            $file_path = $subdirectory.'/'.Str::random(40).'.'.$extension;
+            $encoded = (string) $this->makeImage($file, $height)->encode();
+            Storage::put($this->storage_prefix.'/'.$file_path, $encoded, 'public');
+            return (object) ['success' => true, 'message' => 'File uploaded successfully', 'path' => $file_path];
         } catch (Exception $exception) {
-            $file_name = uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->storeAs($this->storage_prefix . '/' . $subdirectory, $file_name);
-            return (object)["success" => true, "message" => "File has been uploaded successfully", "path" => $subdirectory . '/' . $file_name];
+            throw \Illuminate\Validation\ValidationException::withMessages(['image' => 'Upload a valid raster image.']);
         }
     }
 
-    public function makeImage(UploadedFile $file, $height = 300): \Intervention\Image\Image
+    public function makeImage(UploadedFile $file, $height = 300): ImageInterface
     {
-        return Image::make($file)->resize(null, $height, function ($constraint) {
-            $constraint->aspectRatio();
-        })->save();
+        $driver = config('image.driver') === 'imagick' ? ImagickDriver::class : GdDriver::class;
+
+        return (new ImageManager($driver))->decodeSplFileInfo($file)->scale(height: $height);
     }
 
     public function uploadImage(UploadedFile $uploadedFile = null, $folder = "logo", $height = 300): ?string

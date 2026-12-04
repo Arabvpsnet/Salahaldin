@@ -19,8 +19,20 @@ class AIChatController extends Controller
     {
         $settings = $this->service->getCachedFormattedSettings();
 
-        $apiKey = env('ONEMIN_API_KEY')
-            ?: $this->safeDecrypt($settings['islamic_name_api_key']);
+        $oneMinKey = config('services.onemin.key');
+        $apiKey = $oneMinKey ?: config('services.groq.api_key')
+            ?: $this->safeDecrypt($settings['islamic_name_api_key'] ?? '');
+        if (! is_string($apiKey) || $apiKey === '') {
+            throw new \RuntimeException('AI is not configured.');
+        }
+        if (! $oneMinKey) {
+            return (string) Http::connectTimeout(3)->timeout(30)->withToken($apiKey)
+                ->post('https://api.groq.com/openai/v1/chat/completions', [
+                    'model' => 'llama-3.3-70b-versatile',
+                    'messages' => $messages,
+                    'max_tokens' => $maxTokens,
+                ])->throw()->json('choices.0.message.content', '');
+        }
 
         // 1min.ai takes a single prompt string: merge system + user messages.
         $prompt = collect($messages)
@@ -53,7 +65,13 @@ class AIChatController extends Controller
 
     public function chat(Request $request)
     {
-        $request->validate(['message' => 'required|string|max:500']);
+        $data = $request->validate([
+            'message' => 'required|string|max:500',
+            'history' => 'sometimes|array|max:10',
+            'history.*' => 'array:role,content',
+            'history.*.role' => 'required|in:user,assistant',
+            'history.*.content' => 'required|string|max:1000',
+        ]);
 
         try {
             $reply = $this->aiChat([
@@ -61,7 +79,8 @@ class AIChatController extends Controller
                     'role' => 'system',
                     'content' => 'You are SalaTime AI, a knowledgeable Islamic scholar assistant. Answer questions about Islam, Quran, Hadith, prayer, fiqh, Islamic history, halal/haram, duas, and Islamic lifestyle. Be respectful, accurate, and cite Quranic verses or hadith references when relevant. Include Arabic text for prayers and duas with English translation. Keep answers helpful, clear, and concise. If asked about unrelated topics, politely redirect to Islamic subjects.',
                 ],
-                ['role' => 'user', 'content' => $request->message],
+                ...($data['history'] ?? []),
+                ['role' => 'user', 'content' => $data['message']],
             ], 600);
 
             return response()->json(['success' => true, 'reply' => $reply]);

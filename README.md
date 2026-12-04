@@ -8,7 +8,7 @@ Source integration of mobile prayer/Quran app, mosque TV display, and a self-hos
 - `server/`: [SalaTime Laravel](https://github.com/HydraaLabs/salatime), pinned at `b3596745537f9d58291df8b94f37d0c5b54eea10`.
 - `shared/`: data contract and multilingual Quran-source status.
 
-The sources are imported with `.github/workflows/import-sources.yml`, which runs on this integration branch. Root `main` remains unchanged until reviewed.
+The sources were imported with `.github/workflows/import-sources.yml` and are integrated on `main`.
 
 ## Language requirements
 TV: Arabic, Danish, English, Turkish. A French upstream fallback is retained. The Danish/Turkish core labels are implemented; longer settings screens still use English fallback.
