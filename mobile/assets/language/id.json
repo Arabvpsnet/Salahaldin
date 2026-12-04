@@ -817,5 +817,14 @@
   "app_update_restart": "Mulai ulang",
   "nearby_mosque_unnamed": "Masjid",
   "nearby_mosques_saved_results": "Layanan peta sedang sibuk: menampilkan masjid yang tersimpan untuk area ini.",
-  "nearby_mosques_unavailable": "Pencarian masjid sementara tidak tersedia. Silakan coba lagi dalam beberapa menit."
+  "nearby_mosques_unavailable": "Pencarian masjid sementara tidak tersedia. Silakan coba lagi dalam beberapa menit.",
+  "my_mosque_title": "Masjid saya",
+  "my_mosque_intro": "Masukkan ID masjid dari masjid Anda untuk melihat jadwal salat dan iqamah yang disetujui. Jadwal terakhir tetap tersedia secara offline.",
+  "my_mosque_id_hint": "ID masjid",
+  "my_mosque_invalid_id": "Gunakan huruf kecil, angka, dan tanda hubung.",
+  "my_mosque_not_found": "Tidak ada jadwal yang diterbitkan untuk ID masjid ini.",
+  "my_mosque_error": "Jadwal tidak dapat dimuat. Periksa koneksi Anda lalu coba lagi.",
+  "my_mosque_offline": "Offline: menampilkan jadwal terakhir yang tersimpan.",
+  "my_mosque_iqama": "Iqamah",
+  "my_mosque_no_day": "Tidak ada waktu yang diterbitkan untuk hari ini."
 }

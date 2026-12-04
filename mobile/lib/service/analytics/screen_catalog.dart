@@ -48,6 +48,7 @@ class AnalyticsScreenCatalog {
     '/offlineQuranReader': 'offline_quran_reader',
     '/quranHifz': 'quran_hifz',
     '/quranEditions': 'quran_editions',
+    '/myMosque': 'my_mosque',
     '/wallpaperDetail': 'wallpaper_detail',
     '/localDhikrCount': 'local_dhikr_counter',
     '/localDuaView': 'local_dua_detail',

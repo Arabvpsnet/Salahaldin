@@ -817,5 +817,14 @@
   "app_update_restart": "Mulakan semula",
   "nearby_mosque_unnamed": "Masjid",
   "nearby_mosques_saved_results": "Perkhidmatan peta sedang sibuk: memaparkan masjid yang disimpan untuk kawasan ini.",
-  "nearby_mosques_unavailable": "Carian masjid tidak tersedia buat sementara waktu. Sila cuba lagi dalam beberapa minit."
+  "nearby_mosques_unavailable": "Carian masjid tidak tersedia buat sementara waktu. Sila cuba lagi dalam beberapa minit.",
+  "my_mosque_title": "Masjid saya",
+  "my_mosque_intro": "Masukkan ID masjid yang diberikan oleh masjid anda untuk melihat waktu solat dan iqamah yang diluluskan. Jadual terakhir kekal tersedia di luar talian.",
+  "my_mosque_id_hint": "ID masjid",
+  "my_mosque_invalid_id": "Gunakan huruf kecil, nombor dan sengkang.",
+  "my_mosque_not_found": "Tiada jadual diterbitkan untuk ID masjid ini.",
+  "my_mosque_error": "Jadual tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi.",
+  "my_mosque_offline": "Luar talian: memaparkan jadual terakhir yang disimpan.",
+  "my_mosque_iqama": "Iqamah",
+  "my_mosque_no_day": "Tiada waktu diterbitkan untuk hari ini."
 }

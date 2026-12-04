@@ -889,5 +889,14 @@
   "app_update_restart": "Restart",
   "nearby_mosque_unnamed": "Mosque",
   "nearby_mosques_saved_results": "The map service is busy: showing the mosques saved for this area.",
-  "nearby_mosques_unavailable": "Mosque search is temporarily unavailable. Please try again in a few minutes."
+  "nearby_mosques_unavailable": "Mosque search is temporarily unavailable. Please try again in a few minutes.",
+  "my_mosque_title": "My mosque",
+  "my_mosque_intro": "Enter the mosque ID your mosque gave you to see its approved prayer and iqama times. The last schedule stays available offline.",
+  "my_mosque_id_hint": "Mosque ID",
+  "my_mosque_invalid_id": "Use lowercase letters, digits and dashes.",
+  "my_mosque_not_found": "No published schedule for this mosque ID.",
+  "my_mosque_error": "Could not load the schedule. Check your connection and try again.",
+  "my_mosque_offline": "Offline: showing the last saved schedule.",
+  "my_mosque_iqama": "Iqama",
+  "my_mosque_no_day": "No times published for this day."
 }
