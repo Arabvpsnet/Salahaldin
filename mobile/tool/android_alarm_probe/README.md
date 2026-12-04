@@ -1,6 +1,6 @@
 # Sonde Android isolée
 
-Cette instrumentation Java utilise uniquement le SDK Android. Elle cible **exclusivement** `net.salatime.app.preview`, sans écran et sans modification du build Gradle principal. Sa signature debug doit correspondre à celle de l'APK Preview installé. Elle appelle les API natives existantes par réflexion, avec le modèle du plugin déjà présent dans l'application.
+Cette instrumentation Java utilise uniquement le SDK Android. Elle cible **exclusivement** `dk.salahaldin.app.preview`, sans écran et sans modification du build Gradle principal. Sa signature debug doit correspondre à celle de l'APK Preview installé. Elle appelle les API natives existantes par réflexion, avec le modèle du plugin déjà présent dans l'application.
 
 ## Préparation locale
 
@@ -27,7 +27,7 @@ La commande ne lit que les fichiers horaires/notifications autorisés via `run-a
 python3 tool/android_alarm_probe/probe.py invoke --serial R5CT10WZLWF --mode schedule --delay 60 --sound noti_beep_beep
 ```
 
-3. L'instrumentation se termine. Pour vérifier le processus froid sans arrêt forcé : `adb -s R5CT10WZLWF shell am kill net.salatime.app.preview`, puis vérifier l'absence de PID avec `observe`. Ne pas employer `force-stop` : il supprime le scénario que l'on cherche à tester. S'il reste un service et un PID, ne pas prétendre avoir testé un démarrage à froid.
+3. L'instrumentation se termine. Pour vérifier le processus froid sans arrêt forcé : `adb -s R5CT10WZLWF shell am kill dk.salahaldin.app.preview`, puis vérifier l'absence de PID avec `observe`. Ne pas employer `force-stop` : il supprime le scénario que l'on cherche à tester. S'il reste un service et un PID, ne pas prétendre avoir testé un démarrage à froid.
 4. Mettre volontairement l'écran en veille **avant** le déclenchement, par exemple avec `adb -s R5CT10WZLWF shell input keyevent 223`. Ne pas utiliser la bascule Power, qui peut réveiller un écran déjà éteint.
 5. Lire `observe` juste après l'échéance et après la fin du son. Cela utilise `run-as`, sans démarrer l'activité ni une nouvelle instrumentation. `delivery_is_probe=true`, `plannedAt`, `deliveredAt`, `delayMs` et `outcome` identifient la réception de ce test.
 6. Pour observer un service actif plus longtemps, `noti_1` dure environ 29,5 secondes dans les assets actuels ; les deux sons beep durent environ deux secondes. Ce choix nécessite un essai sonore volontaire. La sonde respecte les réglages existants et ne force aucune sortie audio.

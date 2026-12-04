@@ -4,7 +4,7 @@
     <application android:label="SalaTime alarm probe" android:debuggable="true" />
     <instrumentation
         android:name="net.salatime.alarmprobe.AlarmProbeInstrumentation"
-        android:targetPackage="net.salatime.app.preview"
+        android:targetPackage="dk.salahaldin.app.preview"
         android:functionalTest="true"
         android:handleProfiling="false" />
 </manifest>
