@@ -101,7 +101,7 @@ void main() {
     'personal sounds restore into each notification channel without badges',
     () async {
       final key = 'custom_${List.filled(64, 'a').join()}';
-      final uri = 'content://net.salatime.app.personal-sounds/sounds/$key.mp3';
+      final uri = 'content://dk.salahaldin.app.personal-sounds/sounds/$key.mp3';
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
         PersonalNotificationSounds.storageKey,

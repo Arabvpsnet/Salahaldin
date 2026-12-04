@@ -25,6 +25,7 @@ AppAnalyticsService createFirebaseAnalyticsService(
     sinkFactory: () async {
       if (!enabledInBuild) return null;
       final package = await PackageInfo.fromPlatform();
+      // shortcut: firebase_options.dart still points at the upstream SalaTime project, so analytics stay off; enable after configuring Salahaldin's own Firebase project.
       if (package.packageName != 'net.salatime.app') return null;
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,

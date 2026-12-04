@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'app_update_service.dart';
 
 /// Device-local invitation history. No satisfaction answer or rating is stored
 /// or sent to account/cloud preferences; only invitation timing and opt-out.
@@ -30,11 +31,13 @@ class PlayStoreReviewService {
   static const minimumDays = 3;
   static const maximumInvitations = 3;
   static final storeUri = Uri.https('play.google.com', '/store/apps/details', {
-    'id': 'net.salatime.app',
+    'id': 'dk.salahaldin.app',
   });
-  static final appStoreUri = Uri.https('apps.apple.com', '/app/id6812923710', {
-    'action': 'write-review',
-  });
+  static final appStoreUri = Uri.https(
+    'apps.apple.com',
+    '/app/id${AppUpdateService.appStoreId}',
+    {'action': 'write-review'},
+  );
 
   final Future<SharedPreferences> Function() _preferences;
   final DateTime Function() _now;
@@ -141,7 +144,8 @@ class PlayStoreReviewService {
     if (kIsWeb) return false;
     final uri = switch (_platform()) {
       TargetPlatform.android => storeUri,
-      TargetPlatform.iOS => appStoreUri,
+      TargetPlatform.iOS =>
+        AppUpdateService.appStoreId == 0 ? null : appStoreUri,
       _ => null,
     };
     if (uri == null) return false;

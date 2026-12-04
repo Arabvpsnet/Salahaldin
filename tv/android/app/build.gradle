@@ -4,7 +4,7 @@ android {
     namespace = "dz.filinodz.sakina"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "dz.filinodz.sakina"
+        applicationId "dk.salahaldin.tv"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

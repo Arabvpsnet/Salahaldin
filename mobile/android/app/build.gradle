@@ -69,7 +69,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "net.salatime.app"
+        applicationId "dk.salahaldin.app"
         manifestPlaceholders.salatimeAppLabel = project.hasProperty('salatimePreview')
             ? "صلاح الدين (تجريبي)" : "صلاح الدين"
         // You can update the following values to match your application needs.

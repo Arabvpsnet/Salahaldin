@@ -134,7 +134,7 @@ class _QiblaMapState extends State<QiblaMap> {
                   TileLayer(
                     urlTemplate:
                         'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'net.salatime.app',
+                    userAgentPackageName: 'dk.salahaldin.app',
                   ),
                   if (position != null && end != null)
                     PolylineLayer(

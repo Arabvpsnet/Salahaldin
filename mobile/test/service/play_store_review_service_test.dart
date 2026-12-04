@@ -178,7 +178,7 @@ void main() {
       expect(await service.openStore(), true);
       expect(
         opened.single.toString(),
-        'https://play.google.com/store/apps/details?id=net.salatime.app',
+        'https://play.google.com/store/apps/details?id=dk.salahaldin.app',
       );
       service = create();
       now = now.add(const Duration(days: 365));
@@ -259,15 +259,15 @@ void main() {
     });
   }
 
-  test('iOS manual action opens the App Store review page', () async {
-    platform = TargetPlatform.iOS;
-    expect(await service.openStore(), true);
-    expect(
-      opened.single.toString(),
-      'https://apps.apple.com/app/id6812923710?action=write-review',
-    );
-    expect(requests, 0);
-  });
+  test(
+    'iOS manual action opens nothing until an App Store ID is set',
+    () async {
+      platform = TargetPlatform.iOS;
+      expect(await service.openStore(), false);
+      expect(opened, isEmpty);
+      expect(requests, 0);
+    },
+  );
 
   test(
     'unsupported platforms never open a store or request a review',

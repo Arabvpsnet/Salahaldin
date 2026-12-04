@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'dz.filinodz.sakina',
+  appId: 'dk.salahaldin.tv',
   appName: 'صلاح الدين',
   webDir: 'dist',
   backgroundColor: '#04110d',

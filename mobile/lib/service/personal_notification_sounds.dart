@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class PersonalNotificationSounds {
   static const _applicationId = String.fromEnvironment(
     'SALATIME_APPLICATION_ID',
-    defaultValue: 'net.salatime.app',
+    defaultValue: 'dk.salahaldin.app',
   );
   static const storageKey = 'personal_notification_sounds_v1';
   static const channel = MethodChannel('net.salatime.app/personal_sounds');
