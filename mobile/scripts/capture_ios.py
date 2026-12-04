@@ -72,7 +72,7 @@ with (output / 'capture.log').open('w') as log:
         log.flush()
         if 'SALATIME_STORE_PREPARE_LOCATION' in line and args.collection == 'play-style':
             subprocess.run(['xcrun', 'simctl', 'privacy', args.device, 'grant', 'location',
-                            'net.salatime.app'], check=True, timeout=30)
+                            'dk.salahaldin.app'], check=True, timeout=30)
             subprocess.run(['xcrun', 'simctl', 'location', args.device, 'set',
                             '34.0331,-5.0003'], check=True, timeout=30)
         match = re.search(r'SALATIME_STORE_CAPTURE:([A-Za-z0-9/-]+)', line)

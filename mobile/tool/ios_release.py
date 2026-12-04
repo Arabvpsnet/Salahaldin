@@ -26,7 +26,7 @@ import urllib.request
 
 from check_analytics_native_privacy import IOS_DISABLED, check_plist
 
-APP_ID = "net.salatime.app"
+APP_ID = "dk.salahaldin.app"
 WIDGET_ID = f"{APP_ID}.SalaTimeWidget"
 APP_GROUP = f"group.{APP_ID}"
 

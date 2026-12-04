@@ -18,7 +18,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
 
-TARGET = "net.salatime.app.preview"
+TARGET = "dk.salahaldin.app.preview"
 RUNNER = "net.salatime.alarmprobe/net.salatime.alarmprobe.AlarmProbeInstrumentation"
 HERE = Path(__file__).resolve().parent
 

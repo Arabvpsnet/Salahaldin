@@ -96,8 +96,9 @@ class AppUpdateService {
        _enabled = enabled ?? (!kIsWeb && kReleaseMode);
 
   static final instance = AppUpdateService();
-  static const applicationId = 'net.salatime.app';
-  static const appStoreId = 6812923710;
+  static const applicationId = 'dk.salahaldin.app';
+  // Set with --dart-define=SALAHALDIN_APP_STORE_ID once the App Store listing exists.
+  static const appStoreId = int.fromEnvironment('SALAHALDIN_APP_STORE_ID');
   static const snoozeKey = 'app_update_notice_snooze_v1';
   static const checkInterval = Duration(hours: 6);
   static const retryInterval = Duration(minutes: 30);

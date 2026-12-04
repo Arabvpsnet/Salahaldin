@@ -25,8 +25,9 @@ import urllib.request
 
 from ios_store_locales import NEW_LOCALES, NEW_LOCALE_WHATS_NEW
 
-APP_ID = '6812923710'
-BUNDLE_ID = 'net.salatime.app'
+# App Store Connect app ID of the Salahaldin listing; the upstream SalaTime ID was removed.
+APP_ID = os.environ.get('SALAHALDIN_APP_STORE_ID', '')
+BUNDLE_ID = 'dk.salahaldin.app'
 API = 'https://api.appstoreconnect.apple.com'
 LOCALIZATION_FIELDS = ('description', 'keywords', 'marketingUrl', 'supportUrl', 'promotionalText')
 REVIEW_FIELDS = ('contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail',
@@ -1222,6 +1223,8 @@ def main():
     if args.self_test:
         self_test()
         return
+    if not APP_ID.isdigit():
+        parser.error('set SALAHALDIN_APP_STORE_ID to the Salahaldin App Store Connect app ID')
     require(not args.for_upload or args.preflight, '--for-upload requires --preflight')
     signer, flow = None, None
     try:

@@ -24,7 +24,7 @@ import org.json.JSONObject;
 
 /** Standalone debug-only probe. Never packaged in the SalaTime application. */
 public final class AlarmProbeInstrumentation extends Instrumentation {
-    private static final String TARGET = "net.salatime.app.preview";
+    private static final String TARGET = "dk.salahaldin.app.preview";
     private static final String PREFIX = "com.dexterous.flutterlocalnotifications.";
     private static final String STORE = "scheduled_notifications";
     private static final String SNAPSHOT = "salatime_alarm_probe";

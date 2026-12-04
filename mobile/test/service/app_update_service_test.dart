@@ -19,7 +19,7 @@ void main() {
   });
 
   PackageInfo installed({
-    String package = 'net.salatime.app',
+    String package = 'dk.salahaldin.app',
     String version = '1.0.28',
     String build = '33',
   }) => PackageInfo(
@@ -31,7 +31,7 @@ void main() {
 
   AppUpdateInfo android({
     int? code = 34,
-    String package = 'net.salatime.app',
+    String package = 'dk.salahaldin.app',
     UpdateAvailability availability = UpdateAvailability.updateAvailable,
     bool flexible = false,
     bool immediate = false,
@@ -51,8 +51,8 @@ void main() {
 
   String payload({
     String version = '1.0.29',
-    String bundle = 'net.salatime.app',
-    int id = 6812923710,
+    String bundle = 'dk.salahaldin.app',
+    int id = AppUpdateService.appStoreId,
     String wrapper = 'software',
     String storeUrl = 'https://evil.example/',
     String? minimumOS = '15.0',
@@ -314,7 +314,7 @@ void main() {
 
       for (final check in [
         service(
-          info: installed(package: 'net.salatime.app.preview'),
+          info: installed(package: 'dk.salahaldin.app.preview'),
           androidCheck: query,
         ),
         service(enabled: false, androidCheck: query),
@@ -340,7 +340,7 @@ void main() {
       expect((await check.checkForUpdate())?.version, '1.0.29');
       expect(requested?.host, 'itunes.apple.com');
       expect(requested?.queryParameters, {
-        'id': '6812923710',
+        'id': '${AppUpdateService.appStoreId}',
         'country': 'MA',
         'entity': 'software',
       });
@@ -637,7 +637,12 @@ void main() {
         },
       );
       expect(await check.openStore((await check.checkForUpdate())!), isTrue);
-      expect(opened, Uri.parse('https://apps.apple.com/app/id6812923710'));
+      expect(
+        opened,
+        Uri.parse(
+          'https://apps.apple.com/app/id${AppUpdateService.appStoreId}',
+        ),
+      );
       final failure = service(
         open: (_) async => throw StateError('No handler'),
       );

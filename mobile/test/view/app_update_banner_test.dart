@@ -53,7 +53,7 @@ void main() {
     platform: () => TargetPlatform.iOS,
     installedApp: () async => PackageInfo(
       appName: 'صلاح الدين',
-      packageName: 'net.salatime.app',
+      packageName: 'dk.salahaldin.app',
       version: '1.0.28',
       buildNumber: '33',
     ),
@@ -62,7 +62,7 @@ void main() {
     lookup:
         lookup ??
         ((_) async =>
-            '{"resultCount":1,"results":[{"trackId":6812923710,"bundleId":"net.salatime.app","wrapperType":"software","version":"1.0.29","minimumOsVersion":"15.0"}]}'),
+            '{"resultCount":1,"results":[{"trackId":${AppUpdateService.appStoreId},"bundleId":"dk.salahaldin.app","wrapperType":"software","version":"1.0.29","minimumOsVersion":"15.0"}]}'),
     openUrl: open ?? ((_) async => true),
     openProductPage: () async => false,
   );
@@ -125,7 +125,7 @@ void main() {
     expect(calls, 1);
     expect(paused.last, isTrue);
     delayed.complete(
-      '{"resultCount":1,"results":[{"trackId":6812923710,"bundleId":"net.salatime.app","wrapperType":"software","version":"1.0.29","minimumOsVersion":"15.0"}]}',
+      '{"resultCount":1,"results":[{"trackId":${AppUpdateService.appStoreId},"bundleId":"dk.salahaldin.app","wrapperType":"software","version":"1.0.29","minimumOsVersion":"15.0"}]}',
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('app-update-banner')), findsOneWidget);
@@ -160,7 +160,10 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('app-update-now')));
     expect(launches, 1);
-    expect(opened, Uri.parse('https://apps.apple.com/app/id6812923710'));
+    expect(
+      opened,
+      Uri.parse('https://apps.apple.com/app/id${AppUpdateService.appStoreId}'),
+    );
     pending.complete(false);
     await tester.pumpAndSettle();
     expect(

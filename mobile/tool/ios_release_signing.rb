@@ -6,7 +6,7 @@ require 'xcodeproj'
 abort 'Usage: ios_release_signing.rb STATE_JSON [PROJECT_PATH]' unless (1..2).cover?(ARGV.length)
 state = JSON.parse(File.read(ARGV[0]))
 project = Xcodeproj::Project.open(ARGV[1] || 'ios/Runner.xcodeproj')
-expected = { 'Runner' => 'net.salatime.app', 'SalaTimeWidget' => 'net.salatime.app.SalaTimeWidget' }
+expected = { 'Runner' => 'dk.salahaldin.app', 'SalaTimeWidget' => 'dk.salahaldin.app.SalaTimeWidget' }
 expected.each do |name, bundle_id|
   target = project.targets.find { |candidate| candidate.name == name }
   abort "Missing target: #{name}" unless target
@@ -21,7 +21,7 @@ expected.each do |name, bundle_id|
     settings['CODE_SIGN_IDENTITY[sdk=iphoneos*]'] = 'Apple Distribution'
     settings['PROVISIONING_PROFILE_SPECIFIER'] = profile.fetch('uuid')
     settings['PROVISIONING_PROFILE'] = profile.fetch('uuid')
-    settings['SALATIME_APP_GROUP'] = 'group.net.salatime.app'
+    settings['SALATIME_APP_GROUP'] = 'group.dk.salahaldin.app'
     if name == 'Runner' && !state.fetch('google_reversed_client_id', '').empty?
       settings['SALATIME_GOOGLE_REVERSED_CLIENT_ID'] = state.fetch('google_reversed_client_id')
     end
@@ -39,7 +39,7 @@ expected.each do |name, bundle_id|
       settings['CODE_SIGN_STYLE'] == 'Manual' &&
       settings['DEVELOPMENT_TEAM'] == state.fetch('team_id') &&
       settings['PROVISIONING_PROFILE_SPECIFIER'] == state.fetch('profiles').fetch(name).fetch('uuid') &&
-      settings['SALATIME_APP_GROUP'] == 'group.net.salatime.app'
+      settings['SALATIME_APP_GROUP'] == 'group.dk.salahaldin.app'
   end
 end
 puts 'Manual signing verified for Runner and SalaTimeWidget.'

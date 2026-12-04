@@ -41,9 +41,9 @@ class _PlayStoreReviewHostState extends State<PlayStoreReviewHost>
               defaultTargetPlatform == TargetPlatform.iOS) &&
           const String.fromEnvironment(
                 'SALATIME_APPLICATION_ID',
-                defaultValue: 'net.salatime.app',
+                defaultValue: 'dk.salahaldin.app',
               ) ==
-              'net.salatime.app');
+              'dk.salahaldin.app');
   bool get _visible =>
       mounted &&
       _enabled &&

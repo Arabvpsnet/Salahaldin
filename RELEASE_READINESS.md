@@ -29,3 +29,9 @@ Updated 2026-12-04. This is an **integration release candidate**, not authorizat
 8. **Privacy/security:** production login and OIDC redirect setup, secure storage, backup recovery, data deletion and incident reporting are required before accepting accounts.
 
 Only mark release-ready when each item is verified and signed off.
+## Identity (2026-12-04)
+
+- Android/iOS app ID: `dk.salahaldin.app` (iOS widget `dk.salahaldin.app.SalaTimeWidget`, App Group `group.dk.salahaldin.app`). Android TV: `dk.salahaldin.tv`. Java/Kotlin namespaces and internal method-channel names are unchanged.
+- App Store ID is unset until the listing exists: pass `--dart-define=SALAHALDIN_APP_STORE_ID=<id>` and set `appStoreID` in `SalaTimePlatformBridge.swift`. Until then iOS update checks find nothing and the review button opens nothing.
+- Firebase analytics stay off because `firebase_options.dart` still belongs to the upstream project. Create a Salahaldin Firebase project, run `flutterfire configure`, then change the package check in `firebase_analytics_bootstrap.dart`.
+- Before the first release: register both IDs and the App Group in Apple Developer and Google Play, and update Google/Apple sign-in client IDs on the server (`server/.env.example`).

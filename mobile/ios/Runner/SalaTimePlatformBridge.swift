@@ -10,7 +10,8 @@ final class SalaTimePlatformBridge: NSObject, UIDocumentPickerDelegate, SKStoreP
     private var channels: [FlutterMethodChannel] = []
     private var importResult: FlutterResult?
     private var productPageOpening = false
-    static let appStoreID = 6812923710
+    // shortcut: 0 until the Salahaldin App Store listing exists; keep equal to SALAHALDIN_APP_STORE_ID.
+    static let appStoreID = 0
     private var presenter: UIViewController? {
         UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             .flatMap { $0.windows }.first(where: { $0.isKeyWindow })?.rootViewController
@@ -93,7 +94,7 @@ final class SalaTimePlatformBridge: NSObject, UIDocumentPickerDelegate, SKStoreP
     /// Update button installs the new version. Answers false when the page
     /// cannot be shown so Flutter can open the App Store link instead.
     private func openProductPage(result: @escaping FlutterResult) {
-        guard !productPageOpening, let presenter = presenter, presenter.presentedViewController == nil else {
+        guard Self.appStoreID != 0, !productPageOpening, let presenter = presenter, presenter.presentedViewController == nil else {
             result(false); return
         }
         productPageOpening = true

@@ -16,7 +16,7 @@ void main() {
     item = {
       'key': key,
       'name': 'Mon adhan.mp3',
-      'path': 'content://net.salatime.app.personal-sounds/sounds/$key.mp3',
+      'path': 'content://dk.salahaldin.app.personal-sounds/sounds/$key.mp3',
     };
   });
   tearDown(() {
@@ -61,7 +61,7 @@ void main() {
       for (final path in [
         'content://other.app/sounds/$key.mp3',
         'file:///tmp/audio.mp3',
-        'content://net.salatime.app.personal-sounds/sounds/another.mp3',
+        'content://dk.salahaldin.app.personal-sounds/sounds/another.mp3',
       ]) {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(
