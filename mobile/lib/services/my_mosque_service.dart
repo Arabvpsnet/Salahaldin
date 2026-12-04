@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/timezone.dart' as tz;
 
+import '../helper/prayer_time_zones.dart';
 import '../util/app_constants.dart';
 
 /// One mosque's approved timetable, as published by the admin panel.
@@ -86,6 +88,20 @@ class MosqueSchedule {
       '${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';
 
+  /// The mosque's civil date now, so a phone in another zone sees the right day.
+  DateTime mosqueToday([DateTime? now]) {
+    final instant = now ?? DateTime.now();
+    try {
+      final local = tz.TZDateTime.from(
+        instant,
+        PrayerTimeZones.location(timezone),
+      );
+      return DateTime(local.year, local.month, local.day);
+    } catch (_) {
+      return DateTime(instant.year, instant.month, instant.day);
+    }
+  }
+
   /// Times for the six [prayers] plus fixed iqama per prayer, or null.
   List<({String prayer, String time, String? iqama})>? day(DateTime date) {
     final key = dayKey(date);
@@ -117,7 +133,9 @@ class MyMosqueService {
   final http.Client? _client;
   final Uri _apiBase;
 
-  Future<MosqueSchedule> fetch(String mosqueId) async {
+  /// Downloads and validates; call [save] to keep it. Saving is separate so a
+  /// caller can drop a response that arrives after the user removed the link.
+  Future<(MosqueSchedule, String)> fetch(String mosqueId) async {
     if (!MosqueSchedule.validId(mosqueId)) {
       throw ArgumentError.value(mosqueId, 'mosqueId');
     }
@@ -154,13 +172,16 @@ class MyMosqueService {
       if (schedule.mosqueId != mosqueId) {
         throw const FormatException('Schedule belongs to another mosque');
       }
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(scheduleKey, body);
-      await prefs.setString(idKey, mosqueId);
-      return schedule;
+      return (schedule, body);
     } finally {
       if (_client == null) client.close();
     }
+  }
+
+  static Future<void> save(String mosqueId, String body) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(scheduleKey, body);
+    await prefs.setString(idKey, mosqueId);
   }
 
   static Future<(String?, MosqueSchedule?)> cached() async {

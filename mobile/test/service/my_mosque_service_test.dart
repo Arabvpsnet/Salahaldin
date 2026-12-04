@@ -51,6 +51,19 @@ void main() {
     expect(MosqueSchedule.parse(body()).day(DateTime(2027, 3, 29)), isNull);
   });
 
+  test('today is the mosque\'s civil date, not the phone\'s', () {
+    final schedule = MosqueSchedule.parse(body());
+    // 23:30 UTC on 27 March is already 28 March in Copenhagen (UTC+1).
+    expect(
+      schedule.mosqueToday(DateTime.utc(2027, 3, 27, 23, 30)),
+      DateTime(2027, 3, 28),
+    );
+    expect(
+      schedule.mosqueToday(DateTime.utc(2027, 3, 27, 22, 30)),
+      DateTime(2027, 3, 27),
+    );
+  });
+
   test('rejects malformed schedules', () {
     for (final bad in [
       body(id: 'Bad ID'),
@@ -95,8 +108,10 @@ void main() {
       apiBase: Uri.parse('https://api.example.test/base'),
     );
 
-    final schedule = await service.fetch('fredericia');
+    final (schedule, raw) = await service.fetch('fredericia');
     expect(schedule.city, 'Fredericia');
+    expect(await MyMosqueService.cached(), (null, null));
+    await MyMosqueService.save('fredericia', raw);
     expect(
       requested.single.toString(),
       'https://api.example.test/base/api/salahaldin/v1/schedules/fredericia',
@@ -127,7 +142,7 @@ void main() {
       (await MyMosqueService(
         client: client,
         apiBase: Uri.parse('http://localhost:8000'),
-      ).fetch('fredericia')).mosqueId,
+      ).fetch('fredericia')).$1.mosqueId,
       'fredericia',
     );
   });

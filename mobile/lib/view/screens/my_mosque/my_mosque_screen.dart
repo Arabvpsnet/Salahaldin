@@ -20,6 +20,8 @@ class _MyMosqueScreenState extends State<MyMosqueScreen> {
   MosqueSchedule? _schedule;
   String? _message;
   bool _loading = true;
+  // Bumped by every load and by remove; a response from an older load is dropped.
+  int _generation = 0;
 
   @override
   void initState() {
@@ -49,18 +51,25 @@ class _MyMosqueScreenState extends State<MyMosqueScreen> {
       setState(() => _message = 'my_mosque_invalid_id'.tr);
       return;
     }
+    final generation = ++_generation;
     setState(() {
       _loading = true;
       _message = null;
     });
     try {
-      final schedule = await _service.fetch(id);
-      if (mounted) setState(() => _schedule = schedule);
+      final (schedule, body) = await _service.fetch(id);
+      if (!mounted || generation != _generation) return;
+      await MyMosqueService.save(id, body);
+      if (mounted && generation == _generation) {
+        setState(() => _schedule = schedule);
+      }
     } on MosqueNotFound {
-      if (mounted) setState(() => _message = 'my_mosque_not_found'.tr);
+      if (mounted && generation == _generation) {
+        setState(() => _message = 'my_mosque_not_found'.tr);
+      }
     } catch (_) {
       // Keep the cached schedule; say only that it may be out of date.
-      if (mounted) {
+      if (mounted && generation == _generation) {
         setState(
           () => _message = _schedule != null && quiet
               ? 'my_mosque_offline'.tr
@@ -68,14 +77,18 @@ class _MyMosqueScreenState extends State<MyMosqueScreen> {
         );
       }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && generation == _generation) {
+        setState(() => _loading = false);
+      }
     }
   }
 
   Future<void> _remove() async {
+    _generation++;
     await MyMosqueService.clear();
     if (!mounted) return;
     setState(() {
+      _loading = false;
       _controller.clear();
       _schedule = null;
       _message = null;
@@ -85,7 +98,7 @@ class _MyMosqueScreenState extends State<MyMosqueScreen> {
   @override
   Widget build(BuildContext context) {
     final schedule = _schedule;
-    final now = DateTime.now();
+    final today = schedule?.mosqueToday();
     return Scaffold(
       appBar: AppBar(title: Text('my_mosque_title'.tr)),
       body: ListView(
@@ -139,7 +152,10 @@ class _MyMosqueScreenState extends State<MyMosqueScreen> {
               '${schedule.city} · ${schedule.timezone}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            for (final date in [now, now.add(const Duration(days: 1))])
+            for (final date in [
+              today!,
+              DateTime(today.year, today.month, today.day + 1),
+            ])
               _DayCard(date: date, rows: schedule.day(date)),
           ],
         ],
