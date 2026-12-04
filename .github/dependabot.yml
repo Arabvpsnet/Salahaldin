@@ -6,6 +6,10 @@ updates:
       interval: daily
     open-pull-requests-limit: 10
     labels: [dependencies, security]
+    ignore:
+      # Capacitor 9 needs minSdk 26 and would drop Android 7 mosque TV boxes.
+      - dependency-name: "@capacitor/*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /server
     schedule:
