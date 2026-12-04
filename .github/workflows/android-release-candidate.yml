@@ -38,7 +38,7 @@ jobs:
           flutter analyze --no-pub
           flutter build apk --debug --no-pub
       - name: Upload debug APK for QA
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: salahaldin-android-debug-qa
           path: mobile/build/app/outputs/flutter-apk/app-debug.apk
