@@ -64,6 +64,20 @@ void main() {
     );
   });
 
+  test('midnight is counted in the mosque time zone, DST included', () {
+    final schedule = MosqueSchedule.parse(body());
+    // 22:00 UTC = 23:00 CET, one hour before Copenhagen midnight.
+    expect(
+      schedule.untilMosqueMidnight(DateTime.utc(2027, 3, 27, 22)),
+      const Duration(hours: 1),
+    );
+    // Summer time: 21:30 UTC = 23:30 CEST.
+    expect(
+      schedule.untilMosqueMidnight(DateTime.utc(2027, 6, 1, 21, 30)),
+      const Duration(minutes: 30),
+    );
+  });
+
   test('rejects malformed schedules', () {
     for (final bad in [
       body(id: 'Bad ID'),

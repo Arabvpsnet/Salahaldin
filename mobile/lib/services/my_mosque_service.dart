@@ -102,6 +102,25 @@ class MosqueSchedule {
     }
   }
 
+  /// Time left until the mosque's next local midnight, when "today" changes.
+  Duration untilMosqueMidnight([DateTime? now]) {
+    final instant = now ?? DateTime.now();
+    try {
+      final location = PrayerTimeZones.location(timezone);
+      final local = tz.TZDateTime.from(instant, location);
+      final next = tz.TZDateTime(
+        location,
+        local.year,
+        local.month,
+        local.day + 1,
+      );
+      return next.difference(local);
+    } catch (_) {
+      final next = DateTime(instant.year, instant.month, instant.day + 1);
+      return next.difference(instant);
+    }
+  }
+
   /// Times for the six [prayers] plus fixed iqama per prayer, or null.
   List<({String prayer, String time, String? iqama})>? day(DateTime date) {
     final key = dayKey(date);

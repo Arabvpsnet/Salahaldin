@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
@@ -39,5 +40,30 @@ void main() {
     expect(await MyMosqueService.cached(), (null, null));
     expect(find.text('remove'), findsNothing);
     expect(find.textContaining('Fredericia'), findsNothing);
+  });
+
+  testWidgets('returning to the app re-reads the mosque date', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      MyMosqueService.idKey: 'fredericia',
+      MyMosqueService.scheduleKey: body(),
+    });
+    final service = MyMosqueService(
+      client: MockClient((_) async => http.Response(body(), 200)),
+      apiBase: Uri.parse('https://api.example.test'),
+    );
+    await tester.pumpWidget(
+      GetMaterialApp(home: MyMosqueScreen(service: service)),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('remove'), findsOneWidget);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox());
+    expect(tester.binding.transientCallbackCount, 0);
   });
 }

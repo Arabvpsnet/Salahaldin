@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -14,7 +16,8 @@ class MyMosqueScreen extends StatefulWidget {
   State<MyMosqueScreen> createState() => _MyMosqueScreenState();
 }
 
-class _MyMosqueScreenState extends State<MyMosqueScreen> {
+class _MyMosqueScreenState extends State<MyMosqueScreen>
+    with WidgetsBindingObserver {
   late final MyMosqueService _service = widget.service ?? MyMosqueService();
   final _controller = TextEditingController();
   MosqueSchedule? _schedule;
@@ -22,17 +25,39 @@ class _MyMosqueScreenState extends State<MyMosqueScreen> {
   bool _loading = true;
   // Bumped by every load and by remove; a response from an older load is dropped.
   int _generation = 0;
+  // Rebuilds at the mosque's midnight so the cards move to the new day.
+  Timer? _midnight;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _restore();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _midnight?.cancel();
     _controller.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Timers do not fire while the app is suspended; re-read the date on return.
+    if (state == AppLifecycleState.resumed) _refreshDay();
+  }
+
+  void _refreshDay() {
+    _midnight?.cancel();
+    final schedule = _schedule;
+    if (schedule == null || !mounted) return;
+    _midnight = Timer(
+      schedule.untilMosqueMidnight() + const Duration(seconds: 1),
+      _refreshDay,
+    );
+    setState(() {});
   }
 
   Future<void> _restore() async {
@@ -43,6 +68,7 @@ class _MyMosqueScreenState extends State<MyMosqueScreen> {
       _schedule = schedule;
       _loading = id != null;
     });
+    _refreshDay();
     if (id != null) await _load(id, quiet: schedule != null);
   }
 
@@ -61,7 +87,8 @@ class _MyMosqueScreenState extends State<MyMosqueScreen> {
       if (!mounted || generation != _generation) return;
       await MyMosqueService.save(id, body);
       if (mounted && generation == _generation) {
-        setState(() => _schedule = schedule);
+        _schedule = schedule;
+        _refreshDay();
       }
     } on MosqueNotFound {
       if (mounted && generation == _generation) {
@@ -85,6 +112,7 @@ class _MyMosqueScreenState extends State<MyMosqueScreen> {
 
   Future<void> _remove() async {
     _generation++;
+    _midnight?.cancel();
     await MyMosqueService.clear();
     if (!mounted) return;
     setState(() {
