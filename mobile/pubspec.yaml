@@ -40,7 +40,7 @@ dependencies:
   permission_handler: ^13.0.2
   # Native alarm recovery adapter targets this version's persisted format.
   flutter_local_notifications: 18.0.1
-  timezone: ^0.9.3
+  timezone: ^0.10.1
   flutter_qiblah: ^3.2.0
   shimmer: ^4.0.0
   scrollable_positioned_list: ^0.3.8
