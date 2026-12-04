@@ -1,3 +1,4 @@
+import 'package:salatime/view/screens/my_mosque/my_mosque_screen.dart';
 import 'package:salatime/view/screens/account/account_screen.dart';
 import 'package:salatime/view/screens/reminders/daily_prayer_markers_screen.dart';
 import 'package:salatime/view/screens/islamic_calendar/islamic_calendar_screen.dart';
@@ -67,6 +68,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                   // Notification section
                   const NofificationDWWidget(),
+                  Card(
+                    child: ListTile(
+                      leading: Icon(
+                        Icons.mosque_outlined,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: Text('my_mosque_title'.tr),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Get.to(
+                        () => const MyMosqueScreen(),
+                        routeName: '/myMosque',
+                      ),
+                    ),
+                  ),
                   Card(
                     child: ListTile(
                       leading: Icon(

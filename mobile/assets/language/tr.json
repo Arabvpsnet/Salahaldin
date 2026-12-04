@@ -817,5 +817,14 @@
   "app_update_restart": "Yeniden başlat",
   "nearby_mosque_unnamed": "Cami",
   "nearby_mosques_saved_results": "Harita hizmeti yoğun: bu bölge için kaydedilen camiler gösteriliyor.",
-  "nearby_mosques_unavailable": "Cami araması geçici olarak kullanılamıyor. Lütfen birkaç dakika sonra tekrar deneyin."
+  "nearby_mosques_unavailable": "Cami araması geçici olarak kullanılamıyor. Lütfen birkaç dakika sonra tekrar deneyin.",
+  "my_mosque_title": "Camim",
+  "my_mosque_intro": "Caminizin verdiği cami kimliğini girerek onaylı namaz ve kamet vakitlerini görün. Son takvim çevrimdışı da kullanılabilir.",
+  "my_mosque_id_hint": "Cami kimliği",
+  "my_mosque_invalid_id": "Küçük harf, rakam ve tire kullanın.",
+  "my_mosque_not_found": "Bu cami kimliği için yayımlanmış takvim yok.",
+  "my_mosque_error": "Takvim yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+  "my_mosque_offline": "Çevrimdışı: son kaydedilen takvim gösteriliyor.",
+  "my_mosque_iqama": "Kamet",
+  "my_mosque_no_day": "Bu gün için yayımlanmış vakit yok."
 }

@@ -1,0 +1,188 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../util/app_constants.dart';
+
+/// One mosque's approved timetable, as published by the admin panel.
+/// Times are local civil times of [timezone]; no DST shift is applied here.
+class MosqueSchedule {
+  const MosqueSchedule({
+    required this.mosqueId,
+    required this.city,
+    required this.timezone,
+    required this.timetable,
+    required this.dailyIqama,
+  });
+
+  static const prayers = ['fajr', 'sunrise', 'dhuhr', 'asr', 'magrib', 'isha'];
+  static const _iqamaKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  static final _id = RegExp(r'^[a-z0-9-]{1,64}$');
+  static final _day = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+  static final _time = RegExp(r'^([01]\d|2[0-3]):[0-5]\d$');
+
+  final String mosqueId;
+  final String city;
+  final String timezone;
+  final Map<String, List<String>> timetable;
+  final Map<String, Map<String, String>> dailyIqama;
+
+  static bool validId(String id) => _id.hasMatch(id);
+
+  factory MosqueSchedule.parse(String body) {
+    final data = jsonDecode(body);
+    if (data is! Map ||
+        data['schemaVersion'] != 1 ||
+        data['mosqueId'] is! String ||
+        !validId(data['mosqueId'] as String) ||
+        data['city'] is! String ||
+        (data['city'] as String).trim().isEmpty ||
+        data['timezone'] is! String ||
+        data['timetable'] is! Map) {
+      throw const FormatException('Invalid mosque schedule');
+    }
+    final timetable = <String, List<String>>{};
+    (data['timetable'] as Map).forEach((day, times) {
+      if (day is! String ||
+          !_day.hasMatch(day) ||
+          times is! List ||
+          times.length != 6 ||
+          times.any((t) => t is! String || !_time.hasMatch(t))) {
+        throw const FormatException('Invalid mosque timetable');
+      }
+      timetable[day] = List.unmodifiable(times.cast<String>());
+    });
+    final iqama = <String, Map<String, String>>{};
+    final rawIqama = data['dailyIqama'] ?? const {};
+    if (rawIqama is! Map) throw const FormatException('Invalid iqama');
+    rawIqama.forEach((day, values) {
+      if (day is! String || !_day.hasMatch(day) || values is! Map) {
+        throw const FormatException('Invalid iqama');
+      }
+      final row = <String, String>{};
+      values.forEach((prayer, time) {
+        if (!_iqamaKeys.contains(prayer) ||
+            time is! String ||
+            !_time.hasMatch(time)) {
+          throw const FormatException('Invalid iqama');
+        }
+        row[prayer as String] = time;
+      });
+      iqama[day] = Map.unmodifiable(row);
+    });
+    if (timetable.isEmpty) throw const FormatException('Empty timetable');
+    return MosqueSchedule(
+      mosqueId: data['mosqueId'] as String,
+      city: (data['city'] as String).trim(),
+      timezone: data['timezone'] as String,
+      timetable: Map.unmodifiable(timetable),
+      dailyIqama: Map.unmodifiable(iqama),
+    );
+  }
+
+  static String dayKey(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
+
+  /// Times for the six [prayers] plus fixed iqama per prayer, or null.
+  List<({String prayer, String time, String? iqama})>? day(DateTime date) {
+    final key = dayKey(date);
+    final times = timetable[key];
+    if (times == null) return null;
+    final iqama = dailyIqama[key] ?? const {};
+    return [
+      for (var i = 0; i < prayers.length; i++)
+        (
+          prayer: prayers[i],
+          time: times[i],
+          // The schedule contract spells it "maghrib"; the app's label key is "magrib".
+          iqama: iqama[prayers[i] == 'magrib' ? 'maghrib' : prayers[i]],
+        ),
+    ];
+  }
+}
+
+/// Opt-in link between the phone and one mosque's published schedule.
+class MyMosqueService {
+  MyMosqueService({http.Client? client, Uri? apiBase})
+    : _client = client,
+      _apiBase = apiBase ?? Uri.parse(AppConstants.BASE_URL);
+
+  static const idKey = 'my_mosque_id_v1';
+  static const scheduleKey = 'my_mosque_schedule_v1';
+  static const maxBytes = 2 * 1024 * 1024;
+
+  final http.Client? _client;
+  final Uri _apiBase;
+
+  Future<MosqueSchedule> fetch(String mosqueId) async {
+    if (!MosqueSchedule.validId(mosqueId)) {
+      throw ArgumentError.value(mosqueId, 'mosqueId');
+    }
+    if (_apiBase.scheme != 'https' &&
+        !(_apiBase.scheme == 'http' &&
+            (_apiBase.host == 'localhost' || _apiBase.host == '127.0.0.1'))) {
+      throw StateError('HTTPS required');
+    }
+    final base = _apiBase.path.endsWith('/')
+        ? _apiBase
+        : _apiBase.replace(path: '${_apiBase.path}/');
+    final request = http.Request(
+      'GET',
+      base.resolve('api/salahaldin/v1/schedules/$mosqueId'),
+    )..followRedirects = false;
+    final client = _client ?? http.Client();
+    try {
+      final response = await client
+          .send(request)
+          .timeout(const Duration(seconds: 15));
+      if (response.statusCode == 404) throw const MosqueNotFound();
+      if (response.statusCode != 200) {
+        throw StateError('Schedule HTTP ${response.statusCode}');
+      }
+      final bytes = <int>[];
+      await for (final chunk in response.stream.timeout(
+        const Duration(seconds: 15),
+      )) {
+        bytes.addAll(chunk);
+        if (bytes.length > maxBytes) throw StateError('Schedule too large');
+      }
+      final body = utf8.decode(bytes);
+      final schedule = MosqueSchedule.parse(body);
+      if (schedule.mosqueId != mosqueId) {
+        throw const FormatException('Schedule belongs to another mosque');
+      }
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(scheduleKey, body);
+      await prefs.setString(idKey, mosqueId);
+      return schedule;
+    } finally {
+      if (_client == null) client.close();
+    }
+  }
+
+  static Future<(String?, MosqueSchedule?)> cached() async {
+    final prefs = await SharedPreferences.getInstance();
+    final id = prefs.getString(idKey);
+    final body = prefs.getString(scheduleKey);
+    if (id == null || body == null) return (id, null);
+    try {
+      final schedule = MosqueSchedule.parse(body);
+      return (id, schedule.mosqueId == id ? schedule : null);
+    } on FormatException {
+      return (id, null);
+    }
+  }
+
+  static Future<void> clear() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(idKey);
+    await prefs.remove(scheduleKey);
+  }
+}
+
+class MosqueNotFound implements Exception {
+  const MosqueNotFound();
+}

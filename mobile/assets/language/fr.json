@@ -880,5 +880,14 @@
   "app_update_restart": "Redémarrer",
   "nearby_mosque_unnamed": "Mosquée",
   "nearby_mosques_saved_results": "Le service de cartes est saturé : affichage des mosquées enregistrées pour cette zone.",
-  "nearby_mosques_unavailable": "La recherche de mosquées est momentanément indisponible. Réessayez dans quelques minutes."
+  "nearby_mosques_unavailable": "La recherche de mosquées est momentanément indisponible. Réessayez dans quelques minutes.",
+  "my_mosque_title": "Ma mosquée",
+  "my_mosque_intro": "Saisissez l’identifiant fourni par votre mosquée pour voir ses horaires de prière et d’iqama approuvés. Le dernier calendrier reste disponible hors ligne.",
+  "my_mosque_id_hint": "Identifiant de la mosquée",
+  "my_mosque_invalid_id": "Utilisez des minuscules, des chiffres et des tirets.",
+  "my_mosque_not_found": "Aucun calendrier publié pour cet identifiant.",
+  "my_mosque_error": "Impossible de charger le calendrier. Vérifiez votre connexion et réessayez.",
+  "my_mosque_offline": "Hors ligne : dernier calendrier enregistré.",
+  "my_mosque_iqama": "Iqama",
+  "my_mosque_no_day": "Aucun horaire publié pour ce jour."
 }
