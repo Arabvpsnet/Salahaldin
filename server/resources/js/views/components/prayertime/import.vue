@@ -85,6 +85,35 @@ const onsubmit = (e) => {
 
 // Example file download URL (replace with your actual file URL)
 const exampleFileUrl = urlGenerator('assets/prayer_times.xlsx');
+
+// Mosque schedule for the TV display and phone: one approved calendar per mosque.
+const schedule = ref({ mosque_id: '', city: '', timezone: 'Europe/Copenhagen', full_year: false });
+const scheduleFile = ref(null);
+const scheduleInput = ref(null);
+const schedulePreloader = ref(false);
+const publishedUrl = ref('');
+
+const publishSchedule = () => {
+    if (!scheduleFile.value) {
+        toast.error(t('prayer_time.import.select_file_error'));
+        return;
+    }
+    const formData = new FormData();
+    formData.append('file', scheduleFile.value);
+    Object.entries(schedule.value).forEach(([key, value]) => formData.append(key, key === 'full_year' ? (value ? 1 : 0) : value));
+    schedulePreloader.value = true;
+    publishedUrl.value = '';
+    Axios.post('mosque-schedule-import', formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+    }).then(({ data }) => {
+        toast.success(data.message);
+        publishedUrl.value = data.url;
+        scheduleFile.value = null;
+        if (scheduleInput.value) scheduleInput.value.value = null;
+    }).catch(({ response }) => {
+        toast.error(response?.data?.message ?? 'Schedule import failed');
+    }).finally(() => schedulePreloader.value = false);
+};
 </script>
 <template>
     <main class="pt-import-content py-5">
@@ -194,6 +223,49 @@ const exampleFileUrl = urlGenerator('assets/prayer_times.xlsx');
                 </form>
             </div>
         </div>
+
+        <div class="pt-import-card">
+            <div class="pt-import-header">
+                <div>
+                    <h1 class="pt-import-title">Mosque schedule for TV and phone</h1>
+                    <p class="pt-import-subtitle">Publishes the approved calendar of one mosque. The TV reads it from the API.</p>
+                </div>
+            </div>
+            <div class="pt-import-body">
+                <div class="pt-instruction-box">
+                    <ul class="pt-instruction-list">
+                        <li>Columns: <code>date,fajr,sunrise,dhuhr,asr,maghrib,isha</code>, optional <code>iqama_fajr … iqama_isha</code>.</li>
+                        <li>Dates as <code>YYYY-MM-DD</code>, times as <code>HH:MM</code> in local time. Do not add DST hours by hand.</li>
+                        <li>CSV or XLSX, max 1 MB. Uploading again for the same mosque ID replaces its calendar.</li>
+                    </ul>
+                </div>
+                <form @submit.prevent="publishSchedule">
+                    <div class="mb-3">
+                        <label class="form-label" for="mosque_id">Mosque ID</label>
+                        <input id="mosque_id" v-model.trim="schedule.mosque_id" class="form-control" required pattern="[a-z0-9-]+" maxlength="64" placeholder="fredericia">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="schedule_city">City</label>
+                        <input id="schedule_city" v-model.trim="schedule.city" class="form-control" required maxlength="120">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="schedule_timezone">Time zone (IANA)</label>
+                        <input id="schedule_timezone" v-model.trim="schedule.timezone" class="form-control" required>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input id="schedule_full_year" v-model="schedule.full_year" class="form-check-input" type="checkbox">
+                        <label class="form-check-label" for="schedule_full_year">Require every day of one calendar year</label>
+                    </div>
+                    <input ref="scheduleInput" class="form-control" type="file" accept=".xlsx,.csv" required
+                           @change="scheduleFile = $event.target.files[0]">
+                    <button :disabled="schedulePreloader" type="submit" class="pt-submit-btn">
+                        <span v-if="schedulePreloader" class="spinner-border spinner-border-sm me-2"></span>
+                        Publish schedule
+                    </button>
+                    <p v-if="publishedUrl" class="pt-dropzone-hint mt-3">Published at <a :href="publishedUrl" target="_blank" rel="noopener">{{ publishedUrl }}</a></p>
+                </form>
+            </div>
+        </div>
     </main>
 </template>
 
@@ -212,6 +284,8 @@ const exampleFileUrl = urlGenerator('assets/prayer_times.xlsx');
 
     min-height: 100vh;
     display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
     align-items: center;
     justify-content: center;
     background-color: var(--pt-page);

@@ -22,6 +22,7 @@ use App\Http\Controllers\Quran\HarmCode\HaramCodeController;
 use App\Http\Controllers\Quran\PaymentMethod\PaymentMethodController;
 use App\Http\Controllers\Quran\PrayerTime\PrayerTimeController;
 use App\Http\Controllers\Quran\PrayerTime\PrayerTimeImportController;
+use App\Http\Controllers\Quran\PrayerTime\MosqueScheduleImportController;
 use App\Http\Controllers\Quran\Reciter\BulkSuraImportController;
 use App\Http\Controllers\Quran\Reciter\ReciterController;
 use App\Http\Controllers\Quran\Reciter\ReciterSuraController;
@@ -260,6 +261,9 @@ Route::middleware(['admin', 'install'])->group(callback: function () {
     Route::post('prayertime-import', [PrayerTimeImportController::class, 'import'])
         ->name('prayer-times.import')
         ->middleware(['can:import_prayer_times', 'invalidate.application-cache:content']);
+    Route::post('mosque-schedule-import', [MosqueScheduleImportController::class, 'import'])
+        ->name('mosque-schedules.import')
+        ->middleware('can:import_prayer_times');
     Route::apiResource('roles', RoleController::class);
     Route::apiResource('users', UserController::class);
     Route::post('user-invite', [UserInviteController::class, 'invite'])
