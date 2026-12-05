@@ -23,7 +23,7 @@ class PrayerPageAvailabilityTest extends TestCase
 
     public function test_reported_cuenca_page_is_available_on_the_old_crawl_date_today_and_a_future_date(): void
     {
-        $url = 'https://salatime.net/hi/prayer-times/ecuador/cuenca-3658666';
+        $url = 'https://salahaldin.example/hi/prayer-times/ecuador/cuenca-3658666';
         foreach (['2026-10-06', '2026-10-12', '2027-01-15'] as $date) {
             CarbonImmutable::setTestNow(CarbonImmutable::parse($date.' 12:00:00', 'America/Guayaquil'));
             $response = $this->get($url)->assertOk();

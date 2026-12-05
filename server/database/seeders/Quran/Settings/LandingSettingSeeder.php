@@ -149,7 +149,7 @@ class LandingSettingSeeder extends Seeder
             'download_title'           => 'Start Your Islamic Journey Today',
             'download_title_highlight' => 'Today',
             'download_description'     => 'Join hundreds of thousands of Muslims worldwide who use صلاح الدين for their daily Islamic needs. Download for free today.',
-            'codecanyon_url'           => 'https://github.com/HydraaLabs/salatime',
+            'codecanyon_url'           => '',
             'codecanyon_prompt_text'   => 'Want to resell or customize?',
             'codecanyon_link_text'     => 'Get the source code on CodeCanyon →',
             'show_codecanyon_link'     => '0',

@@ -19,12 +19,12 @@ class AccountCode extends Notification
     public function toMail($notifiable): MailMessage
     {
         $message = (new MailMessage)
-            ->subject($this->purpose === 'verify' ? 'SalaTime — Vérifiez votre adresse e-mail' : 'SalaTime — Réinitialisez votre mot de passe')
+            ->subject($this->purpose === 'verify' ? 'Salahaldin — Vérifiez votre adresse e-mail' : 'Salahaldin — Réinitialisez votre mot de passe')
             ->view(['html' => 'mail.mobile.code', 'text' => 'mail.mobile.code-text'], [
                 'name' => trim((string) ($notifiable->name ?? '')),
                 'code' => $this->code,
                 'verify' => $this->purpose === 'verify',
-                'siteUrl' => 'https://salatime.net',
+                'siteUrl' => config('seo.site_url'),
             ]);
 
         return $this->usingAccountTransport($message);

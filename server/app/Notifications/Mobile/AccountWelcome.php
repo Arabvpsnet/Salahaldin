@@ -25,7 +25,7 @@ class AccountWelcome extends Notification
             ->subject($copy['subject'])
             ->view(['html' => 'mail.mobile.welcome', 'text' => 'mail.mobile.welcome-text'], [
                 'name' => trim((string) $notifiable->name),
-                'siteUrl' => 'https://salatime.net',
+                'siteUrl' => config('seo.site_url'),
                 'locale' => $locale,
                 'direction' => in_array($locale, ['ar', 'fa', 'ur'], true) ? 'rtl' : 'ltr',
                 'copy' => $copy,

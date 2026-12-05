@@ -32,10 +32,10 @@
                 <div class="footer-preview">
                     <div class="fp-brand">
                         <span class="fp-icon">🕌</span>
-                        <span class="fp-name">{{ form.app_name || 'SalaTime' }}</span>
+                        <span class="fp-name">{{ form.app_name || 'صلاح الدين' }}</span>
                     </div>
                     <p class="fp-desc">{{ form.footer_description || $t('landing_footer.preview.default_description') }}</p>
-                    <p class="fp-copy">© {{ new Date().getFullYear() }} {{ form.app_name || 'SalaTime' }} {{ $t('landing_footer.preview.copyright_suffix') }}</p>
+                    <p class="fp-copy">© {{ new Date().getFullYear() }} {{ form.app_name || 'صلاح الدين' }} {{ $t('landing_footer.preview.copyright_suffix') }}</p>
                 </div>
             </div>
 

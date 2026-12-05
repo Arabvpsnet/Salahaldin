@@ -17,7 +17,7 @@ trait UsesAccountMailTransport
         $sender = $transport['from']['address'] ?? null;
         if (is_string($sender) && filter_var($sender, FILTER_VALIDATE_EMAIL)) {
             $message->mailer('mobile_accounts')
-                ->from($sender, $transport['from']['name'] ?? 'SalaTime');
+                ->from($sender, $transport['from']['name'] ?? 'Salahaldin');
         }
 
         return $message;

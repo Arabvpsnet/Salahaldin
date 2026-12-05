@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:salatime/util/app_constants.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
 import 'package:salatime/controller/prayer_time_adjustment.dart';
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
@@ -315,7 +316,7 @@ class PrayerTimesShareCard extends StatelessWidget {
                   const Divider(),
                   const SizedBox(height: 8),
                   Text(
-                    'salatime.net',
+                    AppConstants.APP_NAME,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.primary,
                     ),
