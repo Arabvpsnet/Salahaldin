@@ -284,6 +284,7 @@ class MobileAuthService {
                      defaultValue: AppConstants.BASE_URL,
                    ))
                .replaceFirst(RegExp(r'/+$'), '') {
+    if (baseUrl.isEmpty) return; // No server configured; requests fail below.
     final uri = Uri.parse(baseUrl);
     final localDebug =
         kDebugMode && ['127.0.0.1', 'localhost', '10.0.2.2'].contains(uri.host);
@@ -720,6 +721,9 @@ class MobileAuthService {
     bool authenticated = false,
     String? authorizationToken,
   }) async {
+    if (baseUrl.isEmpty) {
+      throw const MobileAuthException('auth_service_unavailable');
+    }
     final token = authorizationToken ?? _token;
     if (authenticated && token == null) {
       throw const MobileAuthException('auth_session_expired');

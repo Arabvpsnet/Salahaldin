@@ -2,13 +2,8 @@ plugins {
     id "com.android.application"
     id "kotlin-android"
     id "dev.flutter.flutter-gradle-plugin"
-    id "com.google.gms.google-services" apply false
 }
 
-// The companion QA package is deliberately not a production Firebase app.
-if (!project.hasProperty('salatimePreview')) {
-    apply plugin: 'com.google.gms.google-services'
-}
 
 def localProperties = new Properties()
 def localPropertiesFile = rootProject.file('local.properties')

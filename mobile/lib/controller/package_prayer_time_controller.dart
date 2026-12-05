@@ -1205,7 +1205,10 @@ class PrayerTimeController extends GetxController implements GetxService {
       );
       final response = await http.get(
         uri,
-        headers: const {'User-Agent': 'SalaTime/1.0 (contact@salatime.net)'},
+        headers: const {
+          'User-Agent':
+              'Salahaldin/1.0 (+https://github.com/Arabvpsnet/Salahaldin)',
+        },
       );
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);

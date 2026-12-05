@@ -7,11 +7,10 @@ class AppConstants {
   static const String APP_VERSION = "7.0";
 
   // main base url
-  // Override when building against a self-hosted صلاح الدين backend.
-  static const String BASE_URL = String.fromEnvironment(
-    'SALATIME_API_URL',
-    defaultValue: 'https://salatime.net',
-  );
+  // The صلاح الدين server, set per build with --dart-define=SALATIME_API_URL.
+  // Empty means no server: the app works offline and server features stay off.
+  // It never falls back to the upstream SalaTime server.
+  static const String BASE_URL = String.fromEnvironment('SALATIME_API_URL');
 
   // API's and API Kay's
   @Deprecated(

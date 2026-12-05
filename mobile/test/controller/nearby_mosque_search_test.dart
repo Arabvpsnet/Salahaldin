@@ -52,6 +52,7 @@ void main() {
       }),
       notify: (message, {isError = false}) =>
           notices.add('${isError ? 'error' : 'info'}: $message'),
+      proxyBase: 'https://salahaldin.test',
     );
     controller.kmToRadious = radiusKm;
     controller.userLocation.value = '33.995,-5.03';
@@ -123,11 +124,11 @@ void main() {
     tester,
   ) async {
     final controller = await search(tester, (request) async {
-      if (request.url.host == 'salatime.net') return http.Response('', 503);
+      if (request.url.host == 'salahaldin.test') return http.Response('', 503);
       return http.Response(overpassBody, 200);
     });
     expect(requests.map((r) => r.url.host), [
-      'salatime.net',
+      'salahaldin.test',
       'overpass-api.de',
     ]);
     expect(controller.places.map((p) => p['name']), ['Masjid Nour']);

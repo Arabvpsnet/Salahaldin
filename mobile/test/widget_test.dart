@@ -32,7 +32,8 @@ void main() {
 
   test('صلاح الدين application identity is configured', () {
     expect(AppConstants.APP_NAME, 'صلاح الدين');
-    expect(Uri.parse(AppConstants.BASE_URL).host, 'salatime.net');
+    // No upstream fallback: without --dart-define the app has no server.
+    expect(AppConstants.BASE_URL, isEmpty);
   });
 
   test('localized interface numerals are displayed with western digits', () {
