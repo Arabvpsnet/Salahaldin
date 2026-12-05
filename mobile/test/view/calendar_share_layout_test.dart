@@ -27,6 +27,10 @@ void main() {
     await (FontLoader(
       'Roboto',
     )..addFont(rootBundle.load('assets/font/Roboto-Regular.ttf'))).load();
+    await (FontLoader('Amiri')
+          ..addFont(rootBundle.load('assets/font/Amiri-Regular.ttf'))
+          ..addFont(rootBundle.load('assets/font/Amiri-Bold.ttf')))
+        .load();
     await (FontLoader('NotoSansArabic')
           ..addFont(rootBundle.load('assets/font/NotoSansArabic-Regular.ttf')))
         .load();
