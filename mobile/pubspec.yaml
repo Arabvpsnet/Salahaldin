@@ -89,7 +89,11 @@ dev_dependencies:
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/icon/icon.png"
+  # Sources in branding/*.svg; regenerate with: dart run flutter_launcher_icons
+  image_path: "branding/icon.png"
+  adaptive_icon_background: "branding/icon_background.png"
+  adaptive_icon_foreground: "branding/icon_foreground.png"
+  remove_alpha_ios: true
 
 flutter:
   uses-material-design: true
