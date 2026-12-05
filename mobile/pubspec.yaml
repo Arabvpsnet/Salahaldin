@@ -58,7 +58,7 @@ dependencies:
   sign_in_with_apple: ^8.2.0
   flutter_secure_storage: ^11.2.0
   crypto: ^3.0.7
-  flutter_map: ^8.3.1
+  flutter_map: ^8.4.0
   latlong2: ^0.10.1
   flutter_compass_v2: ^1.0.3
   package_info_plus: ^10.2.2
