@@ -1,24 +1,13 @@
 <!-- 3D mark: needs the <defs> in icon.svg -->
-  <!-- star: dark bevel underneath, metallic face on top -->
-  <g filter="url(#shadow)">
-    <g fill="none" stroke-linejoin="round">
-      <g stroke="url(#goldEdge)" stroke-width="44" transform="translate(0 8)">
-        <rect x="262" y="262" width="500" height="500" rx="22"/>
-        <rect x="262" y="262" width="500" height="500" rx="22" transform="rotate(45 512 512)"/>
-      </g>
-      <g stroke="url(#gold)" stroke-width="36">
-        <rect x="262" y="262" width="500" height="500" rx="22"/>
-        <rect x="262" y="262" width="500" height="500" rx="22" transform="rotate(45 512 512)"/>
-      </g>
-      <g stroke="#FFF6D6" stroke-opacity="0.35" stroke-width="4" transform="translate(-3 -5)">
-        <rect x="262" y="262" width="500" height="500" rx="22"/>
-        <rect x="262" y="262" width="500" height="500" rx="22" transform="rotate(45 512 512)"/>
-      </g>
-    </g>
+  <!-- mihrab arch frame: dark bevel underneath, metallic face on top -->
+  <g filter="url(#shadow)" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path stroke="url(#goldEdge)" stroke-width="44" transform="translate(0 8)" d="M262 790 V470 C262 330 400 250 512 160 C624 250 762 330 762 470 V790 Z"/>
+    <path stroke="url(#gold)" stroke-width="36" d="M262 790 V470 C262 330 400 250 512 160 C624 250 762 330 762 470 V790 Z"/>
+    <path stroke="#FFF6D6" stroke-opacity="0.35" stroke-width="4" transform="translate(-3 -5)" d="M262 790 V470 C262 330 400 250 512 160 C624 250 762 330 762 470 V790 Z"/>
   </g>
 
   <!-- mosque -->
-  <g filter="url(#soft)" transform="translate(512 566) scale(1.08) translate(-512 -520)">
+  <g filter="url(#soft)" transform="translate(512 580) scale(1.12) translate(-512 -520)">
     <rect x="505" y="318" width="14" height="60" rx="7" fill="url(#plinth)"/>
     <path fill="url(#gold)" d="M512 250 a42 42 0 1 0 34 66 a34 34 0 1 1 -34 -66 Z"/>
     <path fill="url(#dome)" d="M382 668 V548 C382 462 452 420 512 372 C572 420 642 462 642 548 V668 Z"/>
