@@ -10,7 +10,7 @@ import { PRAYERS, SALAWAT, settings, type PrayerKey, type SalahKey, type Setting
 import { formatCountdown, formatHM, meridiem, tzOffsetMinutes, zoned } from '../core/time';
 import { HIJRI_MONTHS_AR, toArabicDigits } from '../core/hijri';
 import { locale, prayerName, PRAYER_AR, t } from '../core/i18n';
-import { audioUnlocked, chime, onUnlock, playAthan, stopAudio, fadeOut } from '../core/audio';
+import { audioUnlocked, chime, onUnlock, playAthan, stopAudio, fadeOut, isNative } from '../core/audio';
 import { blobUrl } from '../core/idb';
 import { fetchWeather, weatherKind, type Weather } from '../core/geo';
 import { $, h, setText, svg, toggleClass } from './dom';
@@ -36,6 +36,9 @@ const spoken = (s: string) => { const m = /\(\(([^]*?)\)\)/.exec(s); return (m ?
 export function isLite(s: Settings): boolean {
   if (s.display.lite === 'on') return true;
   if (s.display.lite === 'off') return false;
+  // TV boxes report 4+ cores yet have weak GPUs: full-screen blur over the moving
+  // background drops frames there, so the installed TV app starts in lite mode.
+  if (isNative()) return true;
   const nav = navigator as Navigator & { deviceMemory?: number };
   return (nav.hardwareConcurrency || 4) <= 2 || (nav.deviceMemory !== undefined && nav.deviceMemory <= 1.5);
 }

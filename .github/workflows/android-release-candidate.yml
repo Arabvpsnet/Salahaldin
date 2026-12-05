@@ -37,6 +37,20 @@ jobs:
         run: |
           flutter analyze --no-pub
           flutter build apk --debug --no-pub
+      - name: Build fast release-mode preview APK (debug-signed, arm64)
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: mobile
+        env:
+          ORG_GRADLE_PROJECT_salatimePreview: 'true'
+        run: flutter build apk --release --no-pub --target-platform android-arm64
+      - name: Upload release-mode preview APK
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: salahaldin-android-release-preview
+          path: mobile/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload debug APK for QA
         uses: actions/upload-artifact@v7.0.2
         with:
