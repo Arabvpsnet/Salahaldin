@@ -6,7 +6,7 @@ Updated 2026-12-04. This is an **integration release candidate**, not authorizat
 
 - `main` contains all three applications. PR #43 (19 proposals, nine security/privacy fixes, Symfony and Laravel 13.44.1 updates, licensed Quran editions) passed all seven workflows at e021edb and is consolidated with #63 and the remaining safe Dependabot updates on `integration/consolidation-2026-12`.
 - Deferred on purpose: Capacitor 9 (#69–#72). It requires Node 24, AGP 9.2.1, Gradle 9.5.1 and raises Android minSdk from 24 to 26, which drops Android 7 TV boxes. Decide the supported mosque TV hardware first.
-- The mobile app still defaults to the upstream `https://salatime.net` API and the upstream Firebase project `salatime-e3ed1`. Production builds must pass `--dart-define=SALATIME_API_URL=...` and use a project-owned Firebase configuration (see item 2).
+- The mobile app has no default server and never contacts the upstream SalaTime server. Builds that need accounts, cloud sync, the mosque proxy or My mosque must pass `--dart-define=SALATIME_API_URL=https://<your-server>`. Sentry crash reporting and Firebase Analytics were removed (2026-12-05).
 - No vetted mosque schedule exists in `server/storage/app/prayer/schedules/`, so the TV falls back to estimated astronomical times.
 
 ## Earlier verified automated checks (2026-11-21)
@@ -33,5 +33,5 @@ Only mark release-ready when each item is verified and signed off.
 
 - Android/iOS app ID: `dk.salahaldin.app` (iOS widget `dk.salahaldin.app.SalaTimeWidget`, App Group `group.dk.salahaldin.app`). Android TV: `dk.salahaldin.tv`. Java/Kotlin namespaces and internal method-channel names are unchanged.
 - App Store ID is unset until the listing exists: pass `--dart-define=SALAHALDIN_APP_STORE_ID=<id>` and set `appStoreID` in `SalaTimePlatformBridge.swift`. Until then iOS update checks find nothing and the review button opens nothing.
-- Firebase analytics stay off because `firebase_options.dart` still belongs to the upstream project. Create a Salahaldin Firebase project, run `flutterfire configure`, then change the package check in `firebase_analytics_bootstrap.dart`.
+- Analytics: no analytics SDK is bundled. `AppAnalyticsService` stays as a no-op so screens need no changes.
 - Before the first release: register both IDs and the App Group in Apple Developer and Google Play, and update Google/Apple sign-in client IDs on the server (`server/.env.example`).

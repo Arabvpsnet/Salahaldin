@@ -6,7 +6,6 @@ use App\Http\Controllers\Installer\CompanySettingController;
 use App\Http\Controllers\Installer\DatabaseManagerController;
 use App\Http\Controllers\Installer\InitialSetupController;
 use App\Http\Controllers\Installer\InstallerController;
-use App\Http\Controllers\Installer\PurchaseKeyController;
 use App\Http\Controllers\PrayerPageController;
 use App\Http\Controllers\Profile\ProfileController;
 use App\Http\Controllers\Quran\Auth\ForgotPasswordController;
@@ -56,10 +55,6 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('not_install')->group(function (Router $router) {
     $router->get('install', [InstallerController::class, 'installation'])->name('install.view');
     $router->get('installation/requirements', [InstallerController::class, 'index']);
-    $router->get('purchase-code', [PurchaseKeyController::class, 'index'])
-        ->name('purchase-code');
-    $router->post('purchase-key', [PurchaseKeyController::class, 'check'])
-        ->name('check.purchase-key');
     $router->get('environment-setup', [DatabaseManagerController::class, 'index'])->name('database.index');
     $router->post('connect-database', [DatabaseManagerController::class, 'setConnect'])->name('connect.database');
     $router->get('user-information', [DatabaseManagerController::class, 'userInformation'])->name('user.information');

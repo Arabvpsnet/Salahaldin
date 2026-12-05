@@ -29,7 +29,7 @@ class NearbyMosqueService
         'https://overpass-api.de/api/interpreter',
         'https://overpass.kumi.systems/api/interpreter',
     ];
-    private const USER_AGENT = 'SalaTime/1.0 (+https://salatime.net; contact@salatime.net)';
+    private const USER_AGENT = 'Salahaldin/1.0 (+https://github.com/Arabvpsnet/Salahaldin)';
     private const BUDGET_SECONDS = 24;
 
     public function __construct(private Repository $cache)

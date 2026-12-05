@@ -1,4 +1,5 @@
 import 'package:salatime/data/model/response/todays_prayer_time_model.dart';
+import 'package:salatime/util/app_constants.dart';
 
 class SharedPrayerTime {
   final String labelKey;
@@ -97,6 +98,6 @@ class PrayerShareData {
     for (final prayer in prayers)
       '${translate(prayer.labelKey)} : ${timeText(prayer, formatDate)}',
     '',
-    'salatime.net',
+    AppConstants.APP_NAME,
   ].join('\n');
 }

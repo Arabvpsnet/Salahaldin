@@ -9,7 +9,6 @@ export const defineGlobalComponents = (app) => {
     app.component('app-pagination', defineAsyncComponent(() => import("@/components/pagination/AppPagination.vue")));
     //Installer
     app.component('app-install', defineAsyncComponent(() => import("@/components/install/index.vue")));
-    app.component('app-purchase-key', defineAsyncComponent(() => import("@/components/install/purchaseKey.vue")));
     app.component('app-environment-setup', defineAsyncComponent(() => import("@/components/install/environmentSetup.vue")));
     app.component('app-user-information', defineAsyncComponent(() => import("@/components/install/userInformation.vue")));
     app.component('app-company-setup', defineAsyncComponent(() => import("@/components/install/companySetup.vue")));

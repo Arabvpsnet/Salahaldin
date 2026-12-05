@@ -156,7 +156,7 @@ const hasNext = computed(() => {
     return false;
 });
 
-const next = () => location.replace(urlGenerator('/purchase-code'));
+const next = () => location.replace(urlGenerator('/environment-setup'));
 const retry = () => location.replace(urlGenerator('/install'));
 
 onMounted(() => getRequirement());

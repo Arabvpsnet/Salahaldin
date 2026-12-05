@@ -20,10 +20,13 @@ class NearbyMosqueController extends GetxController {
   NearbyMosqueController({
     http.Client? client,
     void Function(String message, {bool isError})? notify,
+    String proxyBase = AppConstants.BASE_URL,
   }) : _http = client ?? appHttpClient,
-       _notify = notify ?? _showSnackBar;
+       _notify = notify ?? _showSnackBar,
+       _proxyBase = proxyBase;
 
   final http.Client _http;
+  final String _proxyBase;
   final void Function(String message, {bool isError}) _notify;
 
   static void _showSnackBar(String message, {bool isError = false}) =>
@@ -130,7 +133,7 @@ class NearbyMosqueController extends GetxController {
     'https://overpass.nchc.org.tw/api/interpreter',
   ];
   static const String _overpassUserAgent =
-      'SalaTime/1.0 (contact: contact@salatime.net)';
+      'Salahaldin/1.0 (+https://github.com/Arabvpsnet/Salahaldin)';
 
   Future<void> searchNearbyPlaces() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -193,7 +196,7 @@ class NearbyMosqueController extends GetxController {
     }
   }
 
-  /// SalaTime's cached OpenStreetMap proxy: one request, results already
+  /// The project server's cached OpenStreetMap proxy: one request, results already
   /// filtered by radius, sorted and named in the app language.
   Future<List<Map<String, dynamic>>?> _fromSalaTime(
     double lat,
@@ -201,16 +204,16 @@ class NearbyMosqueController extends GetxController {
     int radiusKm,
     String language,
   ) async {
+    if (_proxyBase.isEmpty) return null;
     try {
-      final uri = Uri.parse('${AppConstants.BASE_URL}/api/mosques/nearby')
-          .replace(
-            queryParameters: {
-              'lat': lat.toStringAsFixed(5),
-              'lng': lng.toStringAsFixed(5),
-              'radius': '$radiusKm',
-              'lang': language,
-            },
-          );
+      final uri = Uri.parse('$_proxyBase/api/mosques/nearby').replace(
+        queryParameters: {
+          'lat': lat.toStringAsFixed(5),
+          'lng': lng.toStringAsFixed(5),
+          'radius': '$radiusKm',
+          'lang': language,
+        },
+      );
       final response = await _http
           .get(uri, headers: {'Accept': 'application/json'})
           .timeout(const Duration(seconds: 30));
@@ -231,7 +234,7 @@ class NearbyMosqueController extends GetxController {
             ),
       ];
     } catch (e) {
-      if (kDebugMode) print('SalaTime mosques proxy failed: $e');
+      if (kDebugMode) print('Mosques proxy failed: $e');
       return null;
     }
   }
