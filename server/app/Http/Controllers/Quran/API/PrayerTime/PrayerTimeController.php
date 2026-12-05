@@ -247,7 +247,7 @@ class PrayerTimeController extends Controller
         $city = 'Your Location';
         try {
             $geo  = Http::timeout(5)
-                ->withHeaders(['User-Agent' => 'SalaTimeApp/1.0 (contact@zabi.app)'])
+                ->withHeaders(['User-Agent' => 'Salahaldin/1.0 (+https://github.com/Arabvpsnet/Salahaldin)'])
                 ->get('https://nominatim.openstreetmap.org/reverse', [
                     'lat'    => $lat,
                     'lon'    => $lng,

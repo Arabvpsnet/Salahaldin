@@ -14,7 +14,7 @@
                         {{ $t('dashboard.welcome.managing_pre') }} <span class="db-welcome__app-name">{{ settingInfo.mosque_name }}</span> {{ $t('dashboard.welcome.managing_post') }}
                     </p>
                     <p class="db-welcome__sub" v-else>
-                        {{ $t('dashboard.welcome.fallback_pre') }} <span class="db-welcome__app-name">SalaTime</span> {{ $t('dashboard.welcome.fallback_post') }}
+                        {{ $t('dashboard.welcome.fallback_pre') }} <span class="db-welcome__app-name">صلاح الدين</span> {{ $t('dashboard.welcome.fallback_post') }}
                     </p>
                     <div class="db-welcome__badges">
                         <span class="db-badge db-badge--gold">

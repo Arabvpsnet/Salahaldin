@@ -186,7 +186,7 @@ class ViewController extends Controller
             'app_store_url' => $app['app_store_url'] ?? '#',
             'play_store_url' => $app['play_store_url'] ?? config('seo.play_store_url'),
             'web_logo' => $app['web_logo'] ?? null,
-            'codecanyon_url' => 'https://codecanyon.net/item/zabi-islamic-flutter-android-iso-app/50458856',
+            'codecanyon_url' => '',
             'features_title' => 'Everything You Need',
             'features_description' => 'A complete Islamic lifestyle companion packed with features that help you stay connected to your faith every day.',
             'quran_title' => 'Full Quran Reading',
@@ -223,7 +223,7 @@ class ViewController extends Controller
             'download_description' => 'Join hundreds of thousands of Muslims worldwide who use صلاح الدين for their daily Islamic needs. Download for free today.',
             'codecanyon_prompt_text' => 'Want to resell or customize?',
             'codecanyon_link_text' => 'Get the source code on CodeCanyon →',
-            'show_codecanyon_link' => '1',
+            'show_codecanyon_link' => '0',
             'footer_description' => 'Your complete Islamic companion app. Bringing the beauty of Islam to your fingertips with modern technology.',
             'features' => [],
             // SEO defaults
@@ -249,12 +249,12 @@ class ViewController extends Controller
         // Retire SEO values shipped by the former template while preserving
         // genuinely customized admin values.
         $legacySeoValues = [
-            'seo_title' => 'SalaTime — Complete Islamic Companion App | Quran, Prayer & AI',
-            'seo_description' => 'SalaTime is your complete Islamic companion app. Read Quran, get accurate prayer times, AI Islamic guidance, Qibla finder, Zakat calculator, and more. Free on iOS & Android.',
-            'seo_og_title' => 'SalaTime — Complete Islamic Companion App',
-            'seo_og_description' => 'Read Quran, get prayer times, AI Islamic guidance, Qibla finder, and Zakat calculator. Download SalaTime free on iOS & Android.',
-            'seo_twitter_title' => 'SalaTime — Complete Islamic Companion App',
-            'seo_twitter_description' => 'Read Quran, get prayer times, AI Islamic guidance, Qibla finder, and more. Download SalaTime free on iOS & Android.',
+            'seo_title' => 'Salahaldin — Complete Islamic Companion App | Quran, Prayer & AI',
+            'seo_description' => 'Salahaldin is your complete Islamic companion app. Read Quran, get accurate prayer times, AI Islamic guidance, Qibla finder, Zakat calculator, and more. Free on iOS & Android.',
+            'seo_og_title' => 'Salahaldin — Complete Islamic Companion App',
+            'seo_og_description' => 'Read Quran, get prayer times, AI Islamic guidance, Qibla finder, and Zakat calculator. Download Salahaldin free on iOS & Android.',
+            'seo_twitter_title' => 'Salahaldin — Complete Islamic Companion App',
+            'seo_twitter_description' => 'Read Quran, get prayer times, AI Islamic guidance, Qibla finder, and more. Download Salahaldin free on iOS & Android.',
         ];
 
         foreach ($legacySeoValues as $key => $legacyValue) {

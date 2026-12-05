@@ -26,7 +26,7 @@ class UserInvitationMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Votre invitation SalaTime',
+            subject: 'Votre invitation Salahaldin',
         );
     }
 

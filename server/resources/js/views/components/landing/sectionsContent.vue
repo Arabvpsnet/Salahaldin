@@ -339,7 +339,7 @@ const donationWhy = ref([
 const aiChatFeatures = ref([
     { icon: '⚡', title: 'Sub-second Responses', description: 'Groq LPU technology delivers answers in milliseconds' },
     { icon: '📚', title: 'Quran & Hadith Referenced', description: 'Answers include Arabic text and authentic source citations' },
-    { icon: '📱', title: 'Full Experience in the App', description: 'Chat history, offline access, and more inside SalaTime' },
+    { icon: '📱', title: 'Full Experience in the App', description: 'Chat history, offline access, and more inside Salahaldin' },
 ]);
 
 const aiChatSuggestions = ref([

@@ -42,14 +42,14 @@ class MobileAccountWelcomeMailTest extends TestCase
         $html = $email->getHtmlBody();
         $text = $email->getTextBody();
 
-        $this->assertSame('Bienvenue sur SalaTime', $email->getSubject());
+        $this->assertSame('Bienvenue sur Salahaldin', $email->getSubject());
         $this->assertSame('reader@example.test', $email->getTo()[0]->getAddress());
         $this->assertStringContainsString('<html lang="fr"', $html);
         $this->assertSame('Bonjour Amine,', $this->htmlDocument($html)->getElementsByTagName('h1')->item(0)->textContent);
         $this->assertStringContainsString('Bonjour Amine,', $text);
         $this->assertStringContainsString('Vos préférences vous suivent', $html);
         $this->assertStringContainsString('Vos préférences vous suivent', $text);
-        $this->assertStringContainsString('à la suite de la création de votre compte SalaTime', $text);
+        $this->assertStringContainsString('à la suite de la création de votre compte Salahaldin', $text);
         $this->assertStringNotContainsString('<table', $text);
         $this->assertStringNotContainsString('<style', $text);
 
@@ -92,12 +92,12 @@ class MobileAccountWelcomeMailTest extends TestCase
         foreach ($document->getElementsByTagName('a') as $anchor) {
             $href = $anchor->getAttribute('href');
             $this->assertSame('https', parse_url($href, PHP_URL_SCHEME));
-            $this->assertSame('salatime.net', parse_url($href, PHP_URL_HOST));
+            $this->assertSame('salahaldin.example', parse_url($href, PHP_URL_HOST));
             $links[] = $href;
             $this->assertStringContainsString($href, $text);
         }
-        $this->assertContains('https://salatime.net', $links);
-        $this->assertContains('https://salatime.net/privacy-policy', $links);
+        $this->assertContains('https://salahaldin.example', $links);
+        $this->assertContains('https://salahaldin.example/privacy-policy', $links);
         $this->assertStringNotContainsString('localhost', $html.$text);
         $this->assertStringNotContainsString('http://', $text);
     }
@@ -184,16 +184,16 @@ class MobileAccountWelcomeMailTest extends TestCase
     public static function welcomeLanguages(): array
     {
         return [
-            'English' => ['en', 'Welcome to SalaTime', 'ltr'],
-            'French' => ['fr', 'Bienvenue sur SalaTime', 'ltr'],
-            'Arabic' => ['ar', 'مرحبًا بك في SalaTime', 'rtl'],
-            'Turkish' => ['tr', 'SalaTime’a hoş geldiniz', 'ltr'],
-            'Urdu' => ['ur', 'SalaTime میں خوش آمدید', 'rtl'],
-            'Indonesian' => ['id', 'Selamat datang di SalaTime', 'ltr'],
-            'Malay' => ['ms', 'Selamat datang ke SalaTime', 'ltr'],
-            'Spanish' => ['es', 'Te damos la bienvenida a SalaTime', 'ltr'],
-            'Bengali' => ['bn', 'SalaTime-এ স্বাগতম', 'ltr'],
-            'Persian' => ['fa', 'به SalaTime خوش آمدید', 'rtl'],
+            'English' => ['en', 'Welcome to Salahaldin', 'ltr'],
+            'French' => ['fr', 'Bienvenue sur Salahaldin', 'ltr'],
+            'Arabic' => ['ar', 'مرحبًا بك في صلاح الدين', 'rtl'],
+            'Turkish' => ['tr', 'Salahaldin’e hoş geldiniz', 'ltr'],
+            'Urdu' => ['ur', 'صلاح الدين میں خوش آمدید', 'rtl'],
+            'Indonesian' => ['id', 'Selamat datang di Salahaldin', 'ltr'],
+            'Malay' => ['ms', 'Selamat datang ke Salahaldin', 'ltr'],
+            'Spanish' => ['es', 'Te damos la bienvenida a Salahaldin', 'ltr'],
+            'Bengali' => ['bn', 'Salahaldin-এ স্বাগতম', 'ltr'],
+            'Persian' => ['fa', 'به صلاح الدين خوش آمدید', 'rtl'],
         ];
     }
 
@@ -211,7 +211,7 @@ class MobileAccountWelcomeMailTest extends TestCase
     {
         app()->setLocale('fr');
         $email = $this->renderWelcome('Amine', 'array', $locale);
-        $this->assertSame('Welcome to SalaTime', $email->getSubject());
+        $this->assertSame('Welcome to Salahaldin', $email->getSubject());
         $this->assertStringContainsString('<html lang="en" dir="ltr"', $email->getHtmlBody());
         $this->assertStringContainsString('Hello Amine,', $email->getTextBody());
     }
@@ -224,7 +224,7 @@ class MobileAccountWelcomeMailTest extends TestCase
     public function test_regional_locale_uses_the_matching_translation(): void
     {
         $email = $this->renderWelcome('Amine', 'array', 'ar-MA');
-        $this->assertSame('مرحبًا بك في SalaTime', $email->getSubject());
+        $this->assertSame('مرحبًا بك في صلاح الدين', $email->getSubject());
         $this->assertStringContainsString('<html lang="ar" dir="rtl"', $email->getHtmlBody());
     }
 
@@ -249,7 +249,7 @@ class MobileAccountWelcomeMailTest extends TestCase
         $messages = Mail::mailer('array')->getSymfonyTransport()->messages();
         $this->assertCount(2, $messages); // Verification code and a single welcome, both in memory.
         $email = $messages->last()->getOriginalMessage();
-        $this->assertSame('مرحبًا بك في SalaTime', $email->getSubject());
+        $this->assertSame('مرحبًا بك في صلاح الدين', $email->getSubject());
         $this->assertStringContainsString('<html lang="ar" dir="rtl"', $email->getHtmlBody());
         $this->assertStringContainsString('مرحبًا Amine،', $email->getTextBody());
         $this->assertStringNotContainsString('Bonjour', $email->getHtmlBody().$email->getTextBody());

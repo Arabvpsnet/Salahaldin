@@ -28,7 +28,7 @@ class PasswordResetMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'SalaTime — Réinitialisez votre mot de passe',
+            subject: 'Salahaldin — Réinitialisez votre mot de passe',
         );
     }
 

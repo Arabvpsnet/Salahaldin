@@ -12,7 +12,7 @@ use Illuminate\Validation\Rules\Password;
 class CreateSalaTimeAdmin extends Command
 {
     protected $signature = 'salatime:admin';
-    protected $description = 'Create a SalaTime administrator interactively (no default credentials)';
+    protected $description = 'Create a Salahaldin administrator interactively (no default credentials)';
 
     public function handle(): int
     {
