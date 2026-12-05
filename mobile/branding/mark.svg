@@ -1,0 +1,16 @@
+<g id="mark">
+  <!-- Eight-pointed star: two squares, one turned 45 degrees -->
+  <g fill="none" stroke="#D9B45A" stroke-width="26" stroke-linejoin="round">
+    <rect x="262" y="262" width="500" height="500" rx="18"/>
+    <rect x="262" y="262" width="500" height="500" rx="18" transform="rotate(45 512 512)"/>
+  </g>
+  <g transform="translate(512 566) scale(1.08) translate(-512 -520)">
+  <!-- Dome with doorway, on a plinth -->
+  <path fill="#E8C66F" d="M382 668 V548 C382 462 452 420 512 372 C572 420 642 462 642 548 V668 Z"/>
+  <path fill="#0C513D" d="M474 668 V598 A38 38 0 0 1 550 598 V668 Z"/>
+  <rect x="356" y="664" width="312" height="30" rx="8" fill="#E8C66F"/>
+  <!-- Finial and crescent -->
+  <rect x="505" y="318" width="14" height="60" rx="7" fill="#E8C66F"/>
+  <path fill="#E8C66F" d="M512 250 a42 42 0 1 0 34 66 a34 34 0 1 1 -34 -66 Z"/>
+  </g>
+</g>
