@@ -161,15 +161,21 @@ class _QiblaMapState extends State<QiblaMap> {
                         ),
                       ],
                     ),
-                  RichAttributionWidget(
-                    attributions: [
-                      TextSourceAttribution(
-                        'OpenStreetMap contributors',
-                        onTap: () => launchUrl(
-                          Uri.parse('https://www.openstreetmap.org/copyright'),
+                  ExpandableAttributionLayer(
+                    expandedBuilder: (context) => GestureDetector(
+                      onTap: () => launchUrl(
+                        Uri.parse('https://www.openstreetmap.org/copyright'),
+                      ),
+                      child: Text(
+                        '© OpenStreetMap contributors',
+                        style: TextStyle(
+                          decoration: TextDecoration.underline,
+                          decorationColor: DefaultTextStyle.of(
+                            context,
+                          ).style.color,
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ],
               ),
