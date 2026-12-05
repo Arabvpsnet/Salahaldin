@@ -1,54 +1,60 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="35%" r="75%">
-      <stop offset="0" stop-color="#1A9A72"/>
-      <stop offset="0.55" stop-color="#0B5C44"/>
-      <stop offset="1" stop-color="#03261C"/>
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#17845F"/>
+      <stop offset="0.5" stop-color="#0A4F3B"/>
+      <stop offset="1" stop-color="#021D15"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="56%" r="38%">
+      <stop offset="0" stop-color="#FFD77A" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFD77A" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="gloss" cx="50%" cy="0%" r="70%">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.20"/>
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.18"/>
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFF4C8"/>
-      <stop offset="0.28" stop-color="#F2CC6B"/>
-      <stop offset="0.55" stop-color="#C08A2C"/>
-      <stop offset="0.78" stop-color="#F0C766"/>
-      <stop offset="1" stop-color="#8E5F1A"/>
+      <stop offset="0" stop-color="#FFF6CF"/>
+      <stop offset="0.25" stop-color="#F5CF6E"/>
+      <stop offset="0.5" stop-color="#C38C2D"/>
+      <stop offset="0.75" stop-color="#F3CB69"/>
+      <stop offset="1" stop-color="#8A5B17"/>
     </linearGradient>
-    <linearGradient id="goldEdge" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#6E4512"/>
-      <stop offset="1" stop-color="#B98532"/>
+    <linearGradient id="goldV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF1C0"/>
+      <stop offset="0.5" stop-color="#E0B252"/>
+      <stop offset="1" stop-color="#8E5E19"/>
     </linearGradient>
-    <radialGradient id="dome" cx="35%" cy="28%" r="80%">
-      <stop offset="0" stop-color="#FFF6D2"/>
-      <stop offset="0.35" stop-color="#F0C866"/>
-      <stop offset="0.75" stop-color="#B57F27"/>
-      <stop offset="1" stop-color="#7A4E14"/>
+    <linearGradient id="goldH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8A5A17"/>
+      <stop offset="0.3" stop-color="#F7D47A"/>
+      <stop offset="0.55" stop-color="#FFF3C6"/>
+      <stop offset="1" stop-color="#9A6820"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#5E3A0E"/>
+      <stop offset="1" stop-color="#A97728"/>
+    </linearGradient>
+    <radialGradient id="dome" cx="34%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#FFF8DA"/>
+      <stop offset="0.3" stop-color="#F4CD6A"/>
+      <stop offset="0.7" stop-color="#B47D25"/>
+      <stop offset="1" stop-color="#704710"/>
     </radialGradient>
-    <linearGradient id="plinth" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F4D27A"/>
-      <stop offset="1" stop-color="#8A5A18"/>
-    </linearGradient>
-    <linearGradient id="door" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#021A13"/>
-      <stop offset="1" stop-color="#0B4A37"/>
+    <linearGradient id="hole" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#01140E"/>
+      <stop offset="1" stop-color="#0C4A37"/>
     </linearGradient>
     <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
-      <feOffset dx="0" dy="18" result="b"/>
-      <feComponentTransfer><feFuncA type="linear" slope="0.55"/></feComponentTransfer>
-      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
-      <feOffset dx="0" dy="10"/>
-      <feComponentTransfer><feFuncA type="linear" slope="0.5"/></feComponentTransfer>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="16"/>
+      <feOffset dy="20"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.6"/></feComponentTransfer>
       <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
 
   <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
   <rect width="1024" height="620" fill="url(#gloss)"/>
 
 </svg>

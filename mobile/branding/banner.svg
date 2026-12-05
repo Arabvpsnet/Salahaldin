@@ -1,72 +1,99 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="35%" r="75%">
-      <stop offset="0" stop-color="#1A9A72"/>
-      <stop offset="0.55" stop-color="#0B5C44"/>
-      <stop offset="1" stop-color="#03261C"/>
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#17845F"/>
+      <stop offset="0.5" stop-color="#0A4F3B"/>
+      <stop offset="1" stop-color="#021D15"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="56%" r="38%">
+      <stop offset="0" stop-color="#FFD77A" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFD77A" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="gloss" cx="50%" cy="0%" r="70%">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.20"/>
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.18"/>
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFF4C8"/>
-      <stop offset="0.28" stop-color="#F2CC6B"/>
-      <stop offset="0.55" stop-color="#C08A2C"/>
-      <stop offset="0.78" stop-color="#F0C766"/>
-      <stop offset="1" stop-color="#8E5F1A"/>
+      <stop offset="0" stop-color="#FFF6CF"/>
+      <stop offset="0.25" stop-color="#F5CF6E"/>
+      <stop offset="0.5" stop-color="#C38C2D"/>
+      <stop offset="0.75" stop-color="#F3CB69"/>
+      <stop offset="1" stop-color="#8A5B17"/>
     </linearGradient>
-    <linearGradient id="goldEdge" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#6E4512"/>
-      <stop offset="1" stop-color="#B98532"/>
+    <linearGradient id="goldV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF1C0"/>
+      <stop offset="0.5" stop-color="#E0B252"/>
+      <stop offset="1" stop-color="#8E5E19"/>
     </linearGradient>
-    <radialGradient id="dome" cx="35%" cy="28%" r="80%">
-      <stop offset="0" stop-color="#FFF6D2"/>
-      <stop offset="0.35" stop-color="#F0C866"/>
-      <stop offset="0.75" stop-color="#B57F27"/>
-      <stop offset="1" stop-color="#7A4E14"/>
+    <linearGradient id="goldH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8A5A17"/>
+      <stop offset="0.3" stop-color="#F7D47A"/>
+      <stop offset="0.55" stop-color="#FFF3C6"/>
+      <stop offset="1" stop-color="#9A6820"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#5E3A0E"/>
+      <stop offset="1" stop-color="#A97728"/>
+    </linearGradient>
+    <radialGradient id="dome" cx="34%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#FFF8DA"/>
+      <stop offset="0.3" stop-color="#F4CD6A"/>
+      <stop offset="0.7" stop-color="#B47D25"/>
+      <stop offset="1" stop-color="#704710"/>
     </radialGradient>
-    <linearGradient id="plinth" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F4D27A"/>
-      <stop offset="1" stop-color="#8A5A18"/>
-    </linearGradient>
-    <linearGradient id="door" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#021A13"/>
-      <stop offset="1" stop-color="#0B4A37"/>
+    <linearGradient id="hole" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#01140E"/>
+      <stop offset="1" stop-color="#0C4A37"/>
     </linearGradient>
     <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
-      <feOffset dx="0" dy="18" result="b"/>
-      <feComponentTransfer><feFuncA type="linear" slope="0.55"/></feComponentTransfer>
-      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
-      <feOffset dx="0" dy="10"/>
-      <feComponentTransfer><feFuncA type="linear" slope="0.5"/></feComponentTransfer>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="16"/>
+      <feOffset dy="20"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.6"/></feComponentTransfer>
       <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
   <rect width="1280" height="720" fill="url(#bg)"/>
-  <g transform="translate(110 150) scale(0.41)">  <!-- mihrab arch frame: dark bevel underneath, metallic face on top -->
-  <g filter="url(#shadow)" fill="none" stroke-linejoin="round" stroke-linecap="round">
-    <path stroke="url(#goldEdge)" stroke-width="44" transform="translate(0 8)" d="M262 790 V470 C262 330 400 250 512 160 C624 250 762 330 762 470 V790 Z"/>
-    <path stroke="url(#gold)" stroke-width="36" d="M262 790 V470 C262 330 400 250 512 160 C624 250 762 330 762 470 V790 Z"/>
-    <path stroke="#FFF6D6" stroke-opacity="0.35" stroke-width="4" transform="translate(-3 -5)" d="M262 790 V470 C262 330 400 250 512 160 C624 250 762 330 762 470 V790 Z"/>
-  </g>
+  <g transform="translate(100 140) scale(0.43)">  <g filter="url(#shadow)">
+    <!-- mihrab arch, double line -->
+    <g fill="none" stroke-linejoin="round">
+      <path stroke="url(#edge)" stroke-width="40" transform="translate(0 7)" d="M232 812 V476 C232 322 386 236 512 150 C638 236 792 322 792 476 V812"/>
+      <path stroke="url(#gold)" stroke-width="32" d="M232 812 V476 C232 322 386 236 512 150 C638 236 792 322 792 476 V812"/>
+      <path stroke="#FFF7D8" stroke-opacity="0.4" stroke-width="4" transform="translate(-3 -5)" d="M232 812 V476 C232 322 386 236 512 150 C638 236 792 322 792 476 V812"/>
+      <path stroke="url(#gold)" stroke-width="8" stroke-opacity="0.85" d="M284 812 V486 C284 360 410 288 512 214 C614 288 740 360 740 486 V812"/>
+    </g>
+    <!-- apex finial -->
+    <path fill="url(#gold)" d="M512 88 C530 112 540 126 540 140 A28 28 0 0 1 484 140 C484 126 494 112 512 88 Z"/>
 
-  <!-- mosque -->
-  <g filter="url(#soft)" transform="translate(512 580) scale(1.12) translate(-512 -520)">
-    <rect x="505" y="318" width="14" height="60" rx="7" fill="url(#plinth)"/>
-    <path fill="url(#gold)" d="M512 250 a42 42 0 1 0 34 66 a34 34 0 1 1 -34 -66 Z"/>
-    <path fill="url(#dome)" d="M382 668 V548 C382 462 452 420 512 372 C572 420 642 462 642 548 V668 Z"/>
-    <path fill="#FFFFFF" fill-opacity="0.35" d="M420 540 C420 480 462 448 500 412 C478 452 448 488 446 560 Z"/>
-    <path fill="url(#door)" d="M474 668 V598 A38 38 0 0 1 550 598 V668 Z"/>
-    <rect x="356" y="660" width="312" height="36" rx="10" fill="url(#plinth)"/>
-    <rect x="356" y="660" width="312" height="8" rx="4" fill="#FFF2C4" fill-opacity="0.6"/>
+    <!-- minarets -->
+    <g>
+      <rect x="318" y="520" width="44" height="270" rx="6" fill="url(#goldH)"/>
+      <rect x="310" y="600" width="60" height="14" rx="5" fill="url(#goldV)"/>
+      <path fill="url(#dome)" d="M314 524 C314 488 340 474 340 446 C340 474 366 488 366 524 Z"/>
+      <rect x="662" y="520" width="44" height="270" rx="6" fill="url(#goldH)"/>
+      <rect x="654" y="600" width="60" height="14" rx="5" fill="url(#goldV)"/>
+      <path fill="url(#dome)" d="M658 524 C658 488 684 474 684 446 C684 474 710 488 710 524 Z"/>
+      <path fill="url(#hole)" d="M330 660 V646 a10 10 0 0 1 20 0 V660 Z M674 660 V646 a10 10 0 0 1 20 0 V660 Z"/>
+    </g>
+
+    <!-- main dome on drum -->
+    <rect x="398" y="600" width="228" height="190" rx="8" fill="url(#goldH)"/>
+    <rect x="388" y="586" width="248" height="22" rx="8" fill="url(#goldV)"/>
+    <path fill="url(#dome)" d="M398 592 C398 492 456 452 512 398 C568 452 626 492 626 592 Z"/>
+    <path fill="#FFFFFF" fill-opacity="0.38" d="M432 572 C432 508 466 476 500 438 C482 482 458 516 456 586 Z"/>
+    <path fill="none" stroke="#7A4E14" stroke-opacity="0.35" stroke-width="4" d="M512 404 V590 M470 440 C452 486 450 540 452 590 M554 440 C572 486 574 540 572 590"/>
+    <!-- crescent finial -->
+    <rect x="507" y="344" width="10" height="58" rx="5" fill="url(#goldV)"/>
+    <path fill="url(#gold)" d="M512 270 a40 40 0 1 0 33 63 a32 32 0 1 1 -33 -63 Z"/>
+    <!-- doors and windows -->
+    <path fill="url(#hole)" d="M476 790 V706 a36 36 0 0 1 72 0 V790 Z"/>
+    <path fill="url(#hole)" d="M418 700 V668 a14 14 0 0 1 28 0 V700 Z M578 700 V668 a14 14 0 0 1 28 0 V700 Z"/>
+    <!-- base steps -->
+    <rect x="210" y="786" width="604" height="30" rx="10" fill="url(#goldV)"/>
+    <rect x="250" y="812" width="524" height="22" rx="8" fill="url(#goldH)"/>
+    <rect x="210" y="786" width="604" height="6" rx="3" fill="#FFF6D2" fill-opacity="0.6"/>
   </g>
 </g>
-  <text x="560" y="350" font-family="Reem Kufi" font-weight="600" font-size="128" fill="url(#gold)" direction="rtl" text-anchor="end">صلاح الدين</text>
+  <text x="560" y="345" font-family="Amiri" font-weight="700" font-size="140" fill="url(#gold)" direction="rtl" text-anchor="end">صلاح الدين</text>
   <text x="566" y="470" font-family="Cormorant Garamond Light" font-weight="600" font-size="78" fill="#F3EBD6" letter-spacing="3">Salahaldin</text>
   <text x="570" y="530" font-family="DejaVu Sans" font-size="30" fill="#BFD8CC" letter-spacing="8">PRAYER TIMES</text>
 </svg>
