@@ -52,7 +52,7 @@ class NearbyMosqueApiTest extends TestCase
         $this->assertNull($wider->json('mosques.2.name'));
         Http::assertSentCount(1);
         Http::assertSent(fn (HttpRequest $request) => str_contains($request['data'], 'around:7000,34,-5.04')
-            && str_contains($request->header('User-Agent')[0], 'SalaTime'));
+            && str_contains($request->header('User-Agent')[0], 'Salahaldin'));
     }
 
     public function test_a_busy_main_server_falls_back_to_a_mirror(): void
