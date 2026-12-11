@@ -29,7 +29,7 @@
                     <tr>
                         <td align="center" style="padding:20px 24px;border-top:1px solid #DFE6D9;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:20px;color:#667164;">
                             <p style="margin:0 0 8px;">@yield('reason', 'Cet e-mail concerne votre compte صلاح الدين.')</p>
-                            <a href="{{ rtrim($siteUrl ?? 'https://salatime.net', '/') }}/privacy-policy" style="color:{{ config('brand.primary', '#2F5233') }};text-decoration:underline;">{{ $copy['privacy'] ?? 'Politique de confidentialité' }}</a>
+                            <a href="{{ rtrim($siteUrl ?? config('seo.site_url'), '/') }}/privacy-policy" style="color:{{ config('brand.primary', '#2F5233') }};text-decoration:underline;">{{ $copy['privacy'] ?? 'Politique de confidentialité' }}</a>
                         </td>
                     </tr>
                 </table>

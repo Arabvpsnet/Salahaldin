@@ -153,7 +153,7 @@ class MobileWelcomeEmailLifecycleTest extends TestCase
 
         $this->assertTrue($continued);
         $this->assertDatabaseHas('mobile_accounts', ['id' => $account->id]);
-        $this->assertSame('SalaTime welcome email could not be delivered.', $reported[0]);
+        $this->assertSame('Salahaldin welcome email could not be delivered.', $reported[0]);
         $exception = $reported[1]['exception'];
         $this->assertInstanceOf(RuntimeException::class, $exception);
         $this->assertNull($exception->getPrevious());

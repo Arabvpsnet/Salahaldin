@@ -135,8 +135,8 @@ class MobileReadingPrivacyTest extends TestCase
             }
             $links = $xpath->query('.//a', $section);
             $this->assertSame(1, $links->length);
-            $this->assertSame('mailto:contact@salatime.net?subject='.rawurlencode($text['subject']), $links->item(0)->getAttribute('href'));
-            $this->assertStringContainsString('contact@salatime.net', $links->item(0)->textContent);
+            $this->assertSame('mailto:'.config('mail.from.address').'?subject='.rawurlencode($text['subject']), $links->item(0)->getAttribute('href'));
+            $this->assertStringContainsString(config('mail.from.address'), $links->item(0)->textContent);
         }
         $this->assertSame(0, $xpath->query('//*[@id="delete-account"]//form | //*[@id="delete-account"]//script')->length);
         $this->assertSame(count(config('prayer_pages.locales')), substr_count($html, '<!--email_off-->'));

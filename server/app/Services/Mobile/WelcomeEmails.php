@@ -33,7 +33,7 @@ class WelcomeEmails
                     MobileAccount::find($accountId)?->notify(new AccountWelcome);
                 } catch (\Throwable $error) {
                     // SMTP failure must not affect the account or disclose its address.
-                    report(new \RuntimeException('SalaTime welcome email could not be delivered.'));
+                    report(new \RuntimeException('Salahaldin welcome email could not be delivered.'));
                 }
             });
         });

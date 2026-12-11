@@ -12,7 +12,7 @@
                 <div class="fields-grid">
                     <div class="field-group">
                         <label class="field-label" for="app_name">{{ $t('setting.landing.hero.app_name_label') }}</label>
-                        <input type="text" class="field-input" id="app_name" placeholder="e.g. SalaTime" v-model="formData.app_name" />
+                        <input type="text" class="field-input" id="app_name" placeholder="e.g. صلاح الدين" v-model="formData.app_name" />
                         <small class="field-error" v-if="errors.app_name">{{ errors.app_name[0] }}</small>
                     </div>
                     <div class="field-group">

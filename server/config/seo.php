@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'site_url' => rtrim(env('PUBLIC_SITE_URL', 'https://salatime.net'), '/'),
+    'site_url' => rtrim(env('PUBLIC_SITE_URL', env('APP_URL', 'http://localhost')), '/'),
     'site_name' => 'صلاح الدين',
     'title' => 'صلاح الدين – Prayer Times, Quran, Qibla & Adhan',
     'description' => 'صلاح الدين is a free Islamic app for accurate prayer times, Quran reading and audio, Qibla direction, Adhan reminders, duas and daily dhikr on Android.',

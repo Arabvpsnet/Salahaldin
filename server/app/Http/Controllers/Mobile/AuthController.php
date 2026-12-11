@@ -269,7 +269,7 @@ class AuthController extends Controller
                         return response()->json(['message' => 'Sign in to your existing account first, then link this provider.', 'code' => 'account_link_required'], 409);
                     }
                     try {
-                        $account = MobileAccount::create(['name' => mb_substr($data['name'] ?? ($claims['name'] ?? 'SalaTime'), 0, 100), 'email' => $email, 'email_verified_at' => now(), 'locale' => AccountLocale::forRegistration($request)]);
+                        $account = MobileAccount::create(['name' => mb_substr($data['name'] ?? ($claims['name'] ?? 'Salahaldin'), 0, 100), 'email' => $email, 'email_verified_at' => now(), 'locale' => AccountLocale::forRegistration($request)]);
                     } catch (QueryException $error) {
                         if (in_array($error->getCode(), ['23000', '23505'], true)) {
                             return response()->json(['message' => 'Sign in to your existing account first.', 'code' => 'account_link_required'], 409);
@@ -299,7 +299,7 @@ class AuthController extends Controller
     {
         // Locale on auth requests is only used when creating an account.
         // Existing accounts change language through the versioned preferences API.
-        $token = $account->createToken($request->input('device_name', 'SalaTime'), ['mobile:account'], now()->addDays((int) config('mobile_auth.token_days', 30)));
+        $token = $account->createToken($request->input('device_name', 'Salahaldin'), ['mobile:account'], now()->addDays((int) config('mobile_auth.token_days', 30)));
         $oldIds = $account->tokens()->orderByDesc('id')->skip(20)->take(1000)->pluck('id');
         if ($oldIds->isNotEmpty()) {
             $account->tokens()->whereIn('id', $oldIds)->delete();
@@ -319,7 +319,7 @@ class AuthController extends Controller
             $this->codes->send($account, $purpose);
         } catch (\Throwable $error) {
             // Never log codes, addresses, passwords or provider tokens.
-            report(new \RuntimeException('SalaTime account email could not be delivered.'));
+            report(new \RuntimeException('Salahaldin account email could not be delivered.'));
         }
     }
 }

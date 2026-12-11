@@ -5,7 +5,7 @@
             <summary><strong>{{ $languageName }} — {{ $deletion['title'] }}</strong></summary>
             <p>{{ $deletion['request'] }}</p>
             <!--email_off-->
-            <p><a href="mailto:contact@salatime.net?subject={{ rawurlencode($deletion['subject']) }}">{{ $deletion['link'] }} — <bdi>contact@salatime.net</bdi></a></p>
+            <p><a href="mailto:{{ config('mail.from.address') }}?subject={{ rawurlencode($deletion['subject']) }}">{{ $deletion['link'] }} — <bdi>{{ config('mail.from.address') }}</bdi></a></p>
             <!--/email_off-->
             @foreach (['data_only', 'verification', 'scope'] as $paragraph)
                 <p>{{ $deletion[$paragraph] }}</p>

@@ -58,7 +58,7 @@ return [
             'timeout' => 15,
             'from' => [
                 'address' => env('MOBILE_MAIL_FROM_ADDRESS'),
-                'name' => env('MOBILE_MAIL_FROM_NAME', 'SalaTime'),
+                'name' => env('MOBILE_MAIL_FROM_NAME', 'Salahaldin'),
             ],
         ],
 

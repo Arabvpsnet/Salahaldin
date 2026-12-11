@@ -317,7 +317,7 @@ class HaramCodeSeeder extends Seeder
                 "item_name" => "Gelatin",
                 "info" => "Thickeners, gelling agents, phosphates, humectants, emulsifiers",
                 "status" =>
-                    "MUSHBOOH: Gelatin from SalaTimeha (Halal way) slaughtered beef and fish source is considered Halal. Gelatin from pork is Haram. Gelatin from non zabiha (Non Halal way) beef is not Halal.",
+                    "MUSHBOOH: Gelatin from Zabiha (Halal way) slaughtered beef and fish source is considered Halal. Gelatin from pork is Haram. Gelatin from non zabiha (Non Halal way) beef is not Halal.",
             ],
             [
                 "code" => "E470",
@@ -470,7 +470,7 @@ class HaramCodeSeeder extends Seeder
                 "info" =>
                     "Miscellaneous - Anti-Caking Agents Halal if the bones from zabiha (Halal Way) slaughtered beef.",
                 "status" =>
-                    "MUSHBOOH: If it is from SalaTimeha (Halal way) slaughtered beef  source is considered Halal. If it is fromfrom non zabiha (Non Halal way) beef is not Halal.",
+                    "MUSHBOOH: If it is from Zabiha (Halal way) slaughtered beef  source is considered Halal. If it is fromfrom non zabiha (Non Halal way) beef is not Halal.",
             ],
             [
                 "code" => "E544",

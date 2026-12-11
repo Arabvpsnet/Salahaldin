@@ -46,7 +46,7 @@ class MobileAccountMailTransportTest extends TestCase
         $this->assertCount(1, $sent);
         $email = $sent->first()->getOriginalMessage();
         $this->assertSame('site@example.test', $email->getFrom()[0]->getAddress());
-        $this->assertSame('SalaTime — Vérifiez votre adresse e-mail', $email->getSubject());
+        $this->assertSame('Salahaldin — Vérifiez votre adresse e-mail', $email->getSubject());
         $this->assertStringContainsString('123456', $email->getTextBody());
     }
 
@@ -75,7 +75,7 @@ class MobileAccountMailTransportTest extends TestCase
             $this->assertSame('SalaTime accounts', $email->getFrom()[0]->getName());
             $this->assertStringContainsString('654321', $email->getTextBody());
         }
-        $this->assertSame('SalaTime — Réinitialisez votre mot de passe', $sent->last()->getOriginalMessage()->getSubject());
+        $this->assertSame('Salahaldin — Réinitialisez votre mot de passe', $sent->last()->getOriginalMessage()->getSubject());
     }
 
     public function test_incomplete_dedicated_configuration_does_not_change_existing_delivery(): void
@@ -117,7 +117,7 @@ class MobileAccountMailTransportTest extends TestCase
             $this->assertStringContainsString('15 minutes', $email->getTextBody());
             $this->assertStringContainsString('&lt;Amine&gt;', $html);
             $this->assertStringContainsString('#2F5233', $html);
-            $this->assertStringContainsString('https://salatime.net/privacy-policy', $html);
+            $this->assertStringContainsString('https://salahaldin.example/privacy-policy', $html);
             $this->assertStringContainsString($purpose === 'verify' ? 'vérifier votre adresse' : 'réinitialiser votre mot de passe', $html);
         }
     }
@@ -126,7 +126,7 @@ class MobileAccountMailTransportTest extends TestCase
     {
         $user = (object) ['full_name' => '<Amine>', 'email' => 'reader@example.test'];
         foreach (['forgot-password' => 'resetLink', 'user-invitation' => 'invitationLink'] as $template => $variable) {
-            $link = 'https://salatime.net/action?token=example&email=reader%40example.test';
+            $link = 'https://salahaldin.example/action?token=example&email=reader%40example.test';
             $html = view('mail.'.$template, ['user' => $user, $variable => $link])->render();
             $this->assertStringContainsString('&lt;Amine&gt;', $html);
             $this->assertStringContainsString(e($link), $html);

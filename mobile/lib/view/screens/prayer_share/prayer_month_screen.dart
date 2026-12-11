@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:salatime/util/app_constants.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
 import 'package:salatime/controller/prayer_time_adjustment.dart';
 import 'package:salatime/helper/prayer_share_data.dart';
@@ -102,7 +103,7 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
             '${prayer.labelKey.tr} : ${_days[index]!.timeText(prayer, material.formatCompactDate)}',
         '',
       ],
-      'salatime.net',
+      AppConstants.APP_NAME,
     ].join('\n');
     final box = buttonContext.findRenderObject() as RenderBox;
     final origin = box.localToGlobal(Offset.zero) & box.size;
