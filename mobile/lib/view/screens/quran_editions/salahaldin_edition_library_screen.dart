@@ -3,6 +3,7 @@ import 'package:salatime/data/model/response/sura_detile_model.dart';
 import 'package:salatime/service/quran/quran_translation_repository.dart';
 import 'package:salatime/view/screens/quran/widget/quran_translation_source_card.dart';
 import 'package:salatime/view/screens/quran/widget/quran_translation_text.dart';
+import 'package:salatime/view/screens/quran_editions/quran_downloads_screen.dart';
 
 /// Edition selection is independent of the app interface language.
 /// Every chapter is loaded from the verified bundled assets, without a request.
@@ -75,6 +76,13 @@ class _SalahaldinEditionLibraryScreenState
       appBar: AppBar(
         title: Text(ar ? 'مكتبة الترجمات والتفاسير' : 'Quran editions'),
         actions: [
+          IconButton(
+            tooltip: ar ? 'تنزيل الترجمات والتفاسير' : 'Download Quran editions',
+            icon: const Icon(Icons.download),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const QuranDownloadsScreen()),
+            ),
+          ),
           IconButton(
             tooltip: ar ? 'تصغير الخط' : 'Decrease font size',
             icon: const Icon(Icons.text_decrease),

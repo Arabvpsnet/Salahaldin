@@ -1,0 +1,40 @@
+name: Quran downloadable library — unsigned publisher candidates
+on:
+  push:
+    branches: [feature/downloadable-quran-library]
+    paths:
+      - '.github/workflows/quran-download-candidates.yml'
+      - 'mobile/tools/prepare_downloadable_quran.py'
+  schedule:
+    - cron: '13 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quran-download-candidates
+  cancel-in-progress: false
+jobs:
+  candidates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Verify the bundled baseline
+        working-directory: mobile
+        run: python3 tools/import_quranenc_translations.py --verify-only
+      - name: Prepare optional editions without modifying app assets
+        working-directory: mobile
+        run: python3 tools/prepare_downloadable_quran.py --output "$RUNNER_TEMP/quran-candidates"
+      - name: Preserve unsigned data and source evidence for review
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: unsigned-quran-candidates
+          path: ${{ runner.temp }}/quran-candidates/
+          if-no-files-found: warn
+          retention-days: 14
