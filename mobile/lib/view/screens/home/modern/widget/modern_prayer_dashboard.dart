@@ -499,10 +499,13 @@ class _ModernPrayerDashboardState extends State<ModernPrayerDashboard> {
       materialLocalizations.formatFullDate(_selectedDate),
     );
 
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final heroHeight = 275.0 + 100.0 * (textScale - 1).clamp(0.0, 3.0);
+
     return Column(
       children: [
         SizedBox(
-          height: 351,
+          height: heroHeight + 36,
           child: Stack(
             children: [
               _PrayerHero(
@@ -518,6 +521,7 @@ class _ModernPrayerDashboardState extends State<ModernPrayerDashboard> {
                 countdown: translateText(_countdownText),
                 location: _location(),
                 isDark: isDark,
+                height: heroHeight,
               ),
               PositionedDirectional(
                 start: Dimensions.PADDING_SIZE_DEFAULT,
@@ -556,8 +560,8 @@ class _ModernPrayerDashboardState extends State<ModernPrayerDashboard> {
                 : [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.08),
-                      blurRadius: 18,
-                      offset: const Offset(0, 8),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
                     ),
                   ],
           ),
@@ -612,6 +616,7 @@ class _PrayerHero extends StatelessWidget {
   final bool isDark;
   final bool elapsed;
   final bool approaching;
+  final double height;
 
   const _PrayerHero({
     required this.prayerName,
@@ -620,28 +625,24 @@ class _PrayerHero extends StatelessWidget {
     required this.isDark,
     required this.elapsed,
     required this.approaching,
+    required this.height,
   });
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 315,
+      height: height,
       width: double.infinity,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            Images.ModernIllustration_MosqueHeader,
-            fit: BoxFit.cover,
-            alignment: Alignment.centerRight,
-            filterQuality: FilterQuality.high,
-          ),
           DecoratedBox(
             decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
               gradient: LinearGradient(
                 colors: isDark
-                    ? const [Color(0xE615261E), Color(0xB32F5233)]
-                    : const [Color(0xDB2F5233), Color(0x994C7A50)],
+                    ? const [Color(0xFF15261E), Color(0xFF294538)]
+                    : const [Color(0xFF24472D), Color(0xFF365D3D)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),

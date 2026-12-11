@@ -10,6 +10,7 @@ import 'package:salatime/view/base/custom_app_bar.dart';
 import 'package:salatime/view/screens/category/widget/grid_view_item_widget.dart';
 import 'package:salatime/view/screens/category/widget/list_view_item_widget.dart';
 import 'package:salatime/view/screens/faith_guide/faith_guide_screen.dart';
+import 'package:salatime/view/screens/denmark/danish_library_screen.dart';
 
 import '../../../util/dimensions.dart';
 
@@ -68,6 +69,10 @@ class CategoryScreen extends StatelessWidget {
             return Obx(
               () => Column(
                 children: [
+                  const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: DanishLibraryEntry(),
+                  ),
                   const FaithGuideEntries(),
                   categoryListController.isCategoryChange.value == false
                       ? Padding(
