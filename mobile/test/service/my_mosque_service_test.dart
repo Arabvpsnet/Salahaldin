@@ -6,12 +6,17 @@ import 'package:http/testing.dart';
 import 'package:salatime/services/my_mosque_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-String body({String id = 'fredericia', Object? timetable, Object? iqama}) =>
+String body({
+  String id = 'fredericia',
+  String timezone = 'Europe/Copenhagen',
+  Object? timetable,
+  Object? iqama,
+}) =>
     jsonEncode({
       'schemaVersion': 1,
       'mosqueId': id,
       'city': 'Fredericia',
-      'timezone': 'Europe/Copenhagen',
+      'timezone': timezone,
       'timetable':
           timetable ??
           {
@@ -81,6 +86,14 @@ void main() {
   test('rejects malformed schedules', () {
     for (final bad in [
       body(id: 'Bad ID'),
+      body(timezone: 'Invalid/Timezone'),
+      body(timezone: ''),
+      body(
+        timetable: {
+          '2027-02-29': ['04:51', '06:47', '13:21', '16:51', '19:52', '21:36'],
+        },
+      ),
+      body(iqama: {'2027-04-31': {'fajr': '05:20'}}),
       body(
         timetable: {
           '2027-03-28': ['04:51'],
@@ -105,6 +118,13 @@ void main() {
         reason: bad,
       );
     }
+  });
+
+  test('accepts a real leap day', () {
+    final schedule = MosqueSchedule.parse(body(timetable: {
+      '2028-02-29': ['04:51', '06:47', '13:21', '16:51', '19:52', '21:36'],
+    }));
+    expect(schedule.day(DateTime(2028, 2, 29)), isNotNull);
   });
 
   test('fetch caches the schedule; 404 and foreign IDs are rejected', () async {
