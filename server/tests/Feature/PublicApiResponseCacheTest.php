@@ -29,6 +29,7 @@ class PublicApiResponseCacheTest extends TestCase
                     'call' => ++$this->successfulCalls,
                     'chapter' => $chapter,
                     'query' => $request->query(),
+                    'asset' => asset('assets/img/avatar.png'),
                 ]);
             });
 
@@ -62,6 +63,18 @@ class PublicApiResponseCacheTest extends TestCase
             ->assertJsonPath('call', 2);
 
         $this->assertSame(2, $this->successfulCalls);
+    }
+
+    public function test_public_cache_does_not_share_responses_across_origins(): void
+    {
+        $this->getJson('https://first.example.test/_test/public-cache/1')
+            ->assertOk()->assertHeader('X-SalaTime-Cache', 'MISS')->assertJsonPath('call', 1);
+        $this->getJson('https://second.example.test/_test/public-cache/1')
+            ->assertOk()->assertHeader('X-SalaTime-Cache', 'MISS')->assertJsonPath('call', 2);
+        $this->getJson('https://second.example.test/_test/public-cache/1')
+            ->assertOk()->assertHeader('X-SalaTime-Cache', 'HIT')->assertJsonPath('call', 2);
+        $this->getJson('http://second.example.test/_test/public-cache/1')
+            ->assertOk()->assertHeader('X-SalaTime-Cache', 'MISS')->assertJsonPath('call', 3);
     }
 
     public function test_namespace_invalidation_makes_cached_responses_unreachable(): void
