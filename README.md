@@ -15,7 +15,7 @@ TV: Arabic, Danish, English, Turkish. A French upstream fallback is retained. Th
 Quran mobile reader: Arabic, Turkish, Bosnian, Danish, German, English, Latin-script transliteration and/or Latin, Kurdish Sorani (ckb), Kurdish Bahdini (kmr). Do not claim tafsir editions exist where only translation editions exist. Added-language content must be properly sourced and checked for redistribution rights.
 
 ## Unified schedules
-Configure `tv/.env.example.salahaldin` and install a vetted JSON schedule under `server/storage/app/prayer/schedules/<mosque-id>.json`. TV reads `/api/salahaldin/v1/schedules/<mosque-id>` and caches last applied data in local settings. The future administrator import screen must validate Excel columns before publishing JSON, and the phone still needs an opt-in linked mosque selector.
+Configure `tv/.env.example.salahaldin` and install a vetted JSON schedule under `server/storage/app/prayer/schedules/<mosque-id>.json`. TV reads `/api/salahaldin/v1/schedules/<mosque-id>` and caches last applied data in local settings. The administrator import screen publishes validated mosque schedules, and the phone includes an opt-in My mosque selector (PRs #75, #76 and #83). Configure a vetted timetable and test the published schedule on both clients before deployment.
 
 ## Status
 Code import and initial TV synchronization are integration work, not a tested finished release. Do not deploy before Android/iOS/TV builds, Ramadan/high-latitude/DST tests, source attribution checks and authentication review.

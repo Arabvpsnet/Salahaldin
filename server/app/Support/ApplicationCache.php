@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 final class ApplicationCache
 {
-    private const SCHEMA_VERSION = 'v1';
+    private const SCHEMA_VERSION = 'v2';
 
     public static function publicResponseKey(Request $request, string $namespace): string
     {
@@ -27,6 +27,9 @@ final class ApplicationCache
             'route' => $route?->uri(),
             'name' => $route?->getName(),
             'path' => $request->getPathInfo(),
+            // Public resources may contain absolute asset URLs generated from the request.
+            'origin' => $request->getSchemeAndHttpHost(),
+            'base_url' => $request->getBaseUrl(),
             'parameters' => $parameters,
             'query' => self::normalizeArray($request->query()),
             'locale' => app()->getLocale(),
