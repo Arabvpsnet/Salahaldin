@@ -46,6 +46,9 @@ jobs:
       - name: Commit only generated lockfile
         shell: bash
         run: |
+          git fetch origin refs/heads/feature/downloadable-quran-library
+          git diff --quiet "$GITHUB_SHA" FETCH_HEAD -- mobile/pubspec.yaml mobile/pubspec.lock
+          git switch --detach FETCH_HEAD
           cp generated/pubspec.lock mobile/pubspec.lock
           git add -- mobile/pubspec.lock
           git diff --cached --quiet && exit 0
