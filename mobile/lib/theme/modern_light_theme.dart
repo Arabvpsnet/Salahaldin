@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 ThemeData modernLight = ThemeData(
   useMaterial3: false,
-  fontFamily: 'Roboto',
+  fontFamily: 'Amiri',
   primaryColor: AppColorModern.primaryColor,
   scaffoldBackgroundColor: BrandColors.canvas,
   disabledColor: const Color(0xFFA0A4A8),

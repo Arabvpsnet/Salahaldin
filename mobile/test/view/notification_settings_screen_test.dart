@@ -33,6 +33,7 @@ void main() {
   setUpAll(() async {
     for (final font in {
       'Roboto': 'assets/font/Roboto-Regular.ttf',
+      'Amiri': 'assets/font/Amiri-Regular.ttf',
       'NotoSansArabic': 'assets/font/NotoSansArabic-Regular.ttf',
       'MaterialIcons': 'fonts/MaterialIcons-Regular.otf',
     }.entries) {

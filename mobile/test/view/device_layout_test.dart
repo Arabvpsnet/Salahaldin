@@ -39,7 +39,15 @@ void main() {
       ..addFont(rootBundle.load('assets/font/NotoSansArabic-Regular.ttf'));
     final icons = FontLoader('MaterialIcons')
       ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
-    await Future.wait([roboto.load(), arabic.load(), icons.load()]);
+    final amiri = FontLoader('Amiri')
+      ..addFont(rootBundle.load('assets/font/Amiri-Regular.ttf'))
+      ..addFont(rootBundle.load('assets/font/Amiri-Bold.ttf'));
+    await Future.wait([
+      roboto.load(),
+      arabic.load(),
+      icons.load(),
+      amiri.load(),
+    ]);
   });
   tearDown(Get.reset);
   for (final locale in ['fr', 'ar']) {
