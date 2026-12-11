@@ -499,10 +499,13 @@ class _ModernPrayerDashboardState extends State<ModernPrayerDashboard> {
       materialLocalizations.formatFullDate(_selectedDate),
     );
 
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final heroHeight = 275.0 + 100.0 * (textScale - 1).clamp(0.0, 3.0);
+
     return Column(
       children: [
         SizedBox(
-          height: 311,
+          height: heroHeight + 36,
           child: Stack(
             children: [
               _PrayerHero(
@@ -518,6 +521,7 @@ class _ModernPrayerDashboardState extends State<ModernPrayerDashboard> {
                 countdown: translateText(_countdownText),
                 location: _location(),
                 isDark: isDark,
+                height: heroHeight,
               ),
               PositionedDirectional(
                 start: Dimensions.PADDING_SIZE_DEFAULT,
@@ -612,6 +616,7 @@ class _PrayerHero extends StatelessWidget {
   final bool isDark;
   final bool elapsed;
   final bool approaching;
+  final double height;
 
   const _PrayerHero({
     required this.prayerName,
@@ -620,12 +625,13 @@ class _PrayerHero extends StatelessWidget {
     required this.isDark,
     required this.elapsed,
     required this.approaching,
+    required this.height,
   });
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 275,
+      height: height,
       width: double.infinity,
       child: Stack(
         fit: StackFit.expand,
