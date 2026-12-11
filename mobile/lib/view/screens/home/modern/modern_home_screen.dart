@@ -1,90 +1,121 @@
-import 'package:salatime/view/screens/daily/daily_verse_card.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:salatime/controller/package_prayer_time_controller.dart';
-import 'package:salatime/shimmer/all_shimmer_loder.dart';
 import 'package:salatime/theme/modern_light_theme.dart';
 import 'package:salatime/util/dimensions.dart';
+import 'package:salatime/view/screens/daily/daily_verse_card.dart';
+import 'package:salatime/view/screens/denmark/danish_library_screen.dart';
 import 'package:salatime/view/screens/home/modern/widget/modern_daily_hadith_card.dart';
 import 'package:salatime/view/screens/home/modern/widget/modern_prayer_dashboard.dart';
 import 'package:salatime/view/screens/home/modern/widget/modern_quran_reading_card.dart';
 
 class ModernHomeScreen extends StatelessWidget {
   const ModernHomeScreen({super.key});
+
+  static const _cards = <Widget>[
+    DanishLibraryEntry(),
+    ModernQuranReadingCard(),
+    DailyVerseCard(),
+    ModernDailyHadithCard(),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<PrayerTimeController>(
-      builder: (prayerTimeController) {
-        final isInitialLoading =
-            prayerTimeController.isprayerTimeLoading.value &&
-            prayerTimeController.prayerTimeModel == null;
-
-        return Scaffold(
-          backgroundColor: Theme.of(context).brightness == Brightness.dark
-              ? Theme.of(context).scaffoldBackgroundColor
-              : AppColorModern.scaffoldBackground,
-          body: isInitialLoading
-              ? const SafeArea(child: DashbordShimmerScreen())
-              : SafeArea(
-                  bottom: false,
-                  child: _buildBody(context, prayerTimeController),
+    final theme = Theme.of(context);
+    return Scaffold(
+      backgroundColor: theme.brightness == Brightness.dark
+          ? theme.scaffoldBackgroundColor
+          : AppColorModern.scaffoldBackground,
+      body: SafeArea(
+        bottom: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth.clamp(0.0, 1400.0).toDouble();
+            final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+            final wide = width >= 840 * scale.clamp(1.0, 1.6);
+            const padding = Dimensions.PADDING_SIZE_DEFAULT;
+            return Center(
+              child: SizedBox(
+                width: width,
+                child: CustomScrollView(
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: wide
+                          ? Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(flex: 6, child: _prayers()),
+                                Expanded(
+                                  flex: 5,
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(padding),
+                                    child: Column(
+                                      children: [
+                                        for (final card in _cards) ...[
+                                          RepaintBoundary(child: card),
+                                          const SizedBox(height: padding),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : _prayers(),
+                    ),
+                    if (!wide)
+                      SliverPadding(
+                        padding: const EdgeInsets.all(padding),
+                        sliver: SliverList.builder(
+                          itemCount: _cards.length,
+                          itemBuilder: (context, index) => Padding(
+                            padding: const EdgeInsets.only(bottom: padding),
+                            child: RepaintBoundary(child: _cards[index]),
+                          ),
+                        ),
+                      ),
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: Dimensions.PADDING_SIZE_LARGE * 2),
+                    ),
+                  ],
                 ),
-        );
-      },
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 
-  Widget _buildBody(
-    BuildContext context,
-    PrayerTimeController prayerTimeController,
-  ) {
-    final dailyCards = Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Dimensions.PADDING_SIZE_DEFAULT,
-      ),
-      child: Column(
-        children: const [
-          SizedBox(height: Dimensions.PADDING_SIZE_DEFAULT),
-          ModernDailyHadithCard(),
-          SizedBox(height: Dimensions.PADDING_SIZE_DEFAULT),
-          DailyVerseCard(),
-          SizedBox(height: Dimensions.PADDING_SIZE_DEFAULT),
-          ModernQuranReadingCard(),
-          SizedBox(height: Dimensions.PADDING_SIZE_LARGE * 2),
-        ],
-      ),
-    );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth.clamp(0.0, 1400.0);
-        final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-        final wide = width >= 840 * scale.clamp(1.0, 1.6);
-        final prayerWidth = wide ? (width * 6 / 11).floorToDouble() : width;
-        // Keep the same widget ancestry across rotation so the dashboard's
-        // selected day and daily-card state survive the layout change.
-        return SingleChildScrollView(
-          physics: const ClampingScrollPhysics(),
-          child: Center(
-            child: SizedBox(
-              width: width,
-              child: Wrap(
+  // Keep the remaining home screen usable while prayer times are loading.
+  // Prayer controller updates do not rebuild or block the resource library.
+  Widget _prayers() => GetBuilder<PrayerTimeController>(
+    builder: (controller) {
+      final loading = controller.isprayerTimeLoading.value &&
+          controller.prayerTimeModel == null;
+      if (loading) {
+        return Padding(
+          padding: const EdgeInsets.all(Dimensions.PADDING_SIZE_DEFAULT),
+          child: Card(
+            elevation: 0,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    width: prayerWidth,
-                    child: ModernPrayerDashboard(
-                      prayerTimeController: prayerTimeController,
-                    ),
-                  ),
-                  SizedBox(
-                    width: wide ? width - prayerWidth : width,
-                    child: dailyCards,
-                  ),
+                  Text('next_prayer'.tr,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 16),
+                  const LinearProgressIndicator(),
                 ],
               ),
             ),
           ),
         );
-      },
-    );
-  }
+      }
+      return RepaintBoundary(
+        child: ModernPrayerDashboard(prayerTimeController: controller),
+      );
+    },
+  );
 }
