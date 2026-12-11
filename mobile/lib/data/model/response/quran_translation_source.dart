@@ -18,7 +18,7 @@ class QuranTranslationSource {
   final String sourceUrl;
   final bool isTafsir;
 
-  bool get isRtl => const {'ar', 'fa', 'ur', 'ku', 'kmr'}.contains(languageCode);
+  bool get isRtl => const {'ar', 'fa', 'ur', 'ku', 'kmr', 'ckb', 'ps', 'sd', 'ug', 'he', 'dv'}.contains(languageCode);
 
   factory QuranTranslationSource.fromJson(Map<String, dynamic> json) {
     String requiredText(String key) {
