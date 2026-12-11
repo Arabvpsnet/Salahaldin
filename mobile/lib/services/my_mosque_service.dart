@@ -32,6 +32,12 @@ class MosqueSchedule {
 
   static bool validId(String id) => _id.hasMatch(id);
 
+  static bool _validDay(String day) {
+    if (!_day.hasMatch(day)) return false;
+    final parsed = DateTime.tryParse('${day}T00:00:00Z');
+    return parsed != null && parsed.year > 0 && dayKey(parsed) == day;
+  }
+
   factory MosqueSchedule.parse(String body) {
     final data = jsonDecode(body);
     if (data is! Map ||
@@ -44,10 +50,15 @@ class MosqueSchedule {
         data['timetable'] is! Map) {
       throw const FormatException('Invalid mosque schedule');
     }
+    try {
+      PrayerTimeZones.location(data['timezone'] as String);
+    } catch (_) {
+      throw const FormatException('Invalid mosque timezone');
+    }
     final timetable = <String, List<String>>{};
     (data['timetable'] as Map).forEach((day, times) {
       if (day is! String ||
-          !_day.hasMatch(day) ||
+          !_validDay(day) ||
           times is! List ||
           times.length != 6 ||
           times.any((t) => t is! String || !_time.hasMatch(t))) {
@@ -59,7 +70,7 @@ class MosqueSchedule {
     final rawIqama = data['dailyIqama'] ?? const {};
     if (rawIqama is! Map) throw const FormatException('Invalid iqama');
     rawIqama.forEach((day, values) {
-      if (day is! String || !_day.hasMatch(day) || values is! Map) {
+      if (day is! String || !_validDay(day) || values is! Map) {
         throw const FormatException('Invalid iqama');
       }
       final row = <String, String>{};
@@ -183,8 +194,10 @@ class MyMosqueService {
       await for (final chunk in response.stream.timeout(
         const Duration(seconds: 15),
       )) {
+        if (chunk.length > maxBytes - bytes.length) {
+          throw StateError('Schedule too large');
+        }
         bytes.addAll(chunk);
-        if (bytes.length > maxBytes) throw StateError('Schedule too large');
       }
       final body = utf8.decode(bytes);
       final schedule = MosqueSchedule.parse(body);
