@@ -29,31 +29,14 @@ jobs:
         working-directory: mobile
         shell: bash
         run: |
-          python3 - <<'PY'
-          import json, os, re, sys
-          from pathlib import Path
-          sys.path.insert(0, "tools")
-          from import_quranenc_translations import download, HOME_URL, PublisherCards
-          old = json.loads(Path("assets/quran/translations/manifest.json").read_text())
-          cards = PublisherCards()
-          cards.feed(download(HOME_URL).decode("utf-8"))
-          changed = []
-          for source in old["sources"].values():
-              key = source["editionKey"]
-              previous = source["version"]
-              current = cards.metadata(key)["version"]
-              def version(value):
-                  if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", value):
-                      raise ValueError("Unexpected publisher version")
-                  return tuple(map(int, value.split(".")))
-              if version(current) < version(previous):
-                  raise ValueError("Publisher version regression: " + key)
-              if version(current) > version(previous):
-                  changed.append(key)
-          print("New approved-source editions:", changed)
-          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              print("changed=" + ("true" if changed else "false"), file=out)
-          PY
+          set -euo pipefail
+          changed="$(python3 tools/import_quranenc_translations.py --check-updates)"
+          printf 'New approved-source editions: %s\n' "$changed"
+          if [[ "$changed" == '[]' ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Prepare new publisher editions and validate hashes and verse coverage
         if: steps.versions.outputs.changed == 'true'
         working-directory: mobile
