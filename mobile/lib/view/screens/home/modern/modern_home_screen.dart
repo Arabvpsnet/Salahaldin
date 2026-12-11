@@ -40,28 +40,29 @@ class ModernHomeScreen extends StatelessWidget {
                 child: CustomScrollView(
                   slivers: [
                     SliverToBoxAdapter(
-                      child: wide
-                          ? Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(flex: 6, child: _prayers()),
-                                Expanded(
-                                  flex: 5,
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(padding),
-                                    child: Column(
-                                      children: [
-                                        for (final card in _cards) ...[
-                                          RepaintBoundary(child: card),
-                                          const SizedBox(height: padding),
-                                        ],
-                                      ],
-                                    ),
-                                  ),
+                      child: Wrap(
+                        children: [
+                          SizedBox(
+                            width: wide ? (width * 6 / 11).floorToDouble() : width,
+                            child: _prayers(),
+                          ),
+                          if (wide)
+                            SizedBox(
+                              width: width - (width * 6 / 11).floorToDouble(),
+                              child: Padding(
+                                padding: const EdgeInsets.all(padding),
+                                child: Column(
+                                  children: [
+                                    for (final card in _cards) ...[
+                                      RepaintBoundary(child: card),
+                                      const SizedBox(height: padding),
+                                    ],
+                                  ],
                                 ),
-                              ],
-                            )
-                          : _prayers(),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                     if (!wide)
                       SliverPadding(
