@@ -502,7 +502,7 @@ class _ModernPrayerDashboardState extends State<ModernPrayerDashboard> {
     return Column(
       children: [
         SizedBox(
-          height: 351,
+          height: 311,
           child: Stack(
             children: [
               _PrayerHero(
@@ -556,8 +556,8 @@ class _ModernPrayerDashboardState extends State<ModernPrayerDashboard> {
                 : [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.08),
-                      blurRadius: 18,
-                      offset: const Offset(0, 8),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
                     ),
                   ],
           ),
@@ -625,23 +625,18 @@ class _PrayerHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 315,
+      height: 275,
       width: double.infinity,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            Images.ModernIllustration_MosqueHeader,
-            fit: BoxFit.cover,
-            alignment: Alignment.centerRight,
-            filterQuality: FilterQuality.high,
-          ),
           DecoratedBox(
             decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
               gradient: LinearGradient(
                 colors: isDark
-                    ? const [Color(0xE615261E), Color(0xB32F5233)]
-                    : const [Color(0xDB2F5233), Color(0x994C7A50)],
+                    ? const [Color(0xFF15261E), Color(0xFF294538)]
+                    : const [Color(0xFF24472D), Color(0xFF365D3D)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
