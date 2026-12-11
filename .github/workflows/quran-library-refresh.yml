@@ -1,0 +1,106 @@
+name: Quran library — check publisher versions and prepare verified updates
+on:
+  schedule:
+    - cron: '43 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quran-library-refresh
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    outputs:
+      changed: ${{ steps.versions.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Verify installed editions
+        working-directory: mobile
+        run: python3 tools/import_quranenc_translations.py --verify-only
+      - name: Check official publisher editions
+        id: versions
+        working-directory: mobile
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys
+          from pathlib import Path
+          sys.path.insert(0, "tools")
+          from import_quranenc_translations import download, HOME_URL, PublisherCards
+          old = json.loads(Path("assets/quran/translations/manifest.json").read_text())
+          cards = PublisherCards()
+          cards.feed(download(HOME_URL).decode("utf-8"))
+          changed = []
+          for source in old["sources"].values():
+              key = source["editionKey"]
+              previous = source["version"]
+              current = cards.metadata(key)["version"]
+              def version(value):
+                  if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", value):
+                      raise ValueError("Unexpected publisher version")
+                  return tuple(map(int, value.split(".")))
+              if version(current) < version(previous):
+                  raise ValueError("Publisher version regression: " + key)
+              if version(current) > version(previous):
+                  changed.append(key)
+          print("New approved-source editions:", changed)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("changed=" + ("true" if changed else "false"), file=out)
+          PY
+      - name: Prepare new publisher editions and validate hashes and verse coverage
+        if: steps.versions.outputs.changed == 'true'
+        working-directory: mobile
+        run: |
+          python3 tools/import_quranenc_translations.py --refresh
+          python3 tools/import_quranenc_translations.py --verify-only
+      - name: Preserve candidate for scholarly and license review
+        if: steps.versions.outputs.changed == 'true'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: verified-quran-candidate
+          path: mobile/assets/quran/translations/
+          if-no-files-found: error
+          retention-days: 14
+  propose:
+    needs: prepare
+    if: needs.prepare.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-quran-candidate
+          path: mobile/assets/quran/translations/
+      - name: Reverify candidate without network
+        working-directory: mobile
+        run: python3 tools/import_quranenc_translations.py --verify-only
+      - name: Create review-only content pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="content/quranenc-refresh-${GITHUB_RUN_ID}"
+          if [ "$(gh pr list --state open --search 'QuranEnc publisher refresh in:title' --json number --jq 'length')" != 0 ]; then
+            echo "An existing QuranEnc candidate is awaiting review."
+            exit 0
+          fi
+          git add -- mobile/assets/quran/translations/
+          git diff --cached --quiet && exit 0
+          git switch -c "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Prepare verified QuranEnc publisher refresh"
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create --draft --base "${{ github.event.repository.default_branch }}" --head "$branch" --title "QuranEnc publisher refresh — verified candidate" --body "Automatic candidate for already-approved editions only. Review publisher rights, attribution, versions, content and application checks before merging. No Arabic mushaf text modified. No automatic publication."
