@@ -190,7 +190,6 @@ class _QuranDownloadsScreenState extends State<QuranDownloadsScreen> {
                                   remote.source.version,
                                   saved.source.version,
                                 ) > 0;
-                            final available = catalog != null && remote != null;
                             return Card(
                               margin: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 6,
@@ -214,11 +213,11 @@ class _QuranDownloadsScreenState extends State<QuranDownloadsScreen> {
                                             icon: const Icon(Icons.menu_book),
                                             label: Text(_t('قراءة', 'Read')),
                                           ),
-                                        if (available && (saved == null || update))
+                                        if (catalog != null && remote != null && (saved == null || update))
                                           FilledButton.icon(
                                             onPressed: _busy
                                                 ? null
-                                                : () => _action(() => repo.install(catalog!, item.id)),
+                                                : () => _action(() => repo.install(catalog, item.id)),
                                             icon: Icon(update ? Icons.update : Icons.download),
                                             label: Text(update ? _t('تحديث', 'Update') : _t('تنزيل', 'Download')),
                                           ),
