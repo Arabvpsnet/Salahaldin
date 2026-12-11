@@ -1,0 +1,133 @@
+name: Publish reviewed Quran download packages
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_run:
+        description: Successful Quran candidate workflow run ID on main
+        required: true
+        type: string
+      editions:
+        description: Space-separated exact edition IDs approved for publication (all active editions)
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: quran-library-publication
+  cancel-in-progress: false
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: quran-library-release
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Confirm reviewed candidate run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_RUN: ${{ inputs.candidate_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANDIDATE_RUN" \
+            --jq '[.path, .head_branch, .conclusion] | @tsv' |
+            grep -Fx $'.github/workflows/quran-download-candidates.yml\tmain\tsuccess'
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-quran-candidates
+          run-id: ${{ inputs.candidate_run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate
+      - name: Sign approved packages
+        env:
+          QURAN_SIGNING_KEY: ${{ secrets.QURAN_LIBRARY_SIGNING_KEY }}
+          EDITION_IDS: ${{ inputs.editions }}
+        working-directory: mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$QURAN_SIGNING_KEY"
+          key="$(mktemp)"
+          chmod 600 "$key"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$QURAN_SIGNING_KEY" > "$key"
+          unset QURAN_SIGNING_KEY
+          read -r -a editions <<< "$EDITION_IDS"
+          (( ${#editions[@]} > 0 ))
+          args=()
+          for id in "${editions[@]}"; do
+            [[ "$id" =~ ^[a-z0-9_]{2,100}$ ]]
+            args+=(--approve-edition "$id")
+          done
+          python3 tools/sign_quran_library.py \
+            --candidate "$RUNNER_TEMP/candidate" \
+            --output "$RUNNER_TEMP/publication" --private-key "$key" "${args[@]}"
+          openssl pkey -in "$key" -pubout -outform DER |
+            tail -c 32 | base64 -w0 > "$RUNNER_TEMP/publication/public-key.txt"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: signed-quran-publication
+          path: ${{ runner.temp }}/publication/
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-quran-publication
+          path: ${{ runner.temp }}/publication
+      - name: Publish only signed immutable packages to the data branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin quran-library-public; then
+            git fetch --depth=1 origin quran-library-public
+            git switch -c quran-library-public FETCH_HEAD
+          else
+            git switch --orphan quran-library-public
+          fi
+          # Refuse key changes, removed active editions, rollbacks or changed
+          # bytes under a previously published version. Older packs stay usable.
+          python3 - <<'PY'
+          import base64, json, os
+          from pathlib import Path
+          new = Path(os.environ["RUNNER_TEMP"]) / "publication"
+          def catalog(path):
+              return {x["source"]["editionKey"]: x for x in
+                      json.loads(base64.b64decode(json.loads(path.read_bytes())["payload"]))["editions"]}
+          def version(row):
+              v = tuple(map(int, row["source"]["version"].split(".")))
+              return v + (0,) * (6 - len(v))
+          if Path("catalog.json").exists():
+              if Path("public-key.txt").read_bytes() != (new / "public-key.txt").read_bytes():
+                  raise ValueError("Signing key changed; perform a separate key rotation")
+              old, current = catalog(Path("catalog.json")), catalog(new / "catalog.json")
+              for key, previous in old.items():
+                  if key not in current:
+                      raise ValueError("Active edition missing: " + key)
+                  next = current[key]
+                  if version(next) < version(previous) or (
+                      version(next) == version(previous) and next["sha256"] != previous["sha256"]
+                  ):
+                      raise ValueError("Edition rollback or same-version mutation: " + key)
+          PY
+          mkdir -p packs
+          cp -a "$RUNNER_TEMP/publication/packs/." packs/
+          cp "$RUNNER_TEMP/publication/catalog.json" "$RUNNER_TEMP/publication/public-key.txt" .
+          git add -- packs catalog.json public-key.txt
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish reviewed signed Quran editions"
+          git push origin HEAD:refs/heads/quran-library-public
