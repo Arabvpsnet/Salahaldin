@@ -93,6 +93,12 @@ class QuranTranslationText extends StatelessWidget {
       'ur',
       'ku',
       'kmr',
+      'ckb',
+      'ps',
+      'sd',
+      'ug',
+      'he',
+      'dv',
     }.contains(language.toLowerCase().split(RegExp('[-_]')).first);
     final direction = rtl ? TextDirection.rtl : TextDirection.ltr;
     final typography =
