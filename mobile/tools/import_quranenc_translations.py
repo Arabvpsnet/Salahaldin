@@ -131,6 +131,60 @@ class PublisherCards(HTMLParser):
         return {"title": title, "description": description, "version": version[2], "publicationDate": version[1]}
 
 
+def version_tuple(value):
+    require(isinstance(value, str) and re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", value),
+            "Unexpected publisher version")
+    parts = list(map(int, value.split(".")))
+    while len(parts) > 1 and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
+
+
+def catalogue_by_key(raw):
+    entries = json.loads(raw)["translations"]
+    by_key = {entry["key"]: entry for entry in entries}
+    require(len(by_key) == len(entries), "Duplicate edition key in the publisher API")
+    return by_key
+
+
+def publisher_metadata(cards, api, language, key, previous=None):
+    """Use one version authority in both the weekly check and the importer."""
+    entry = api.get(key)
+    if entry is not None:
+        require(entry.get("language_iso_code") == language,
+                "Publisher edition language changed: " + key)
+        require(entry.get("database_url") == f"https://quranenc.com/downloads/sqlite/{key}.zip",
+                "Publisher archive URL changed: " + key)
+        require(all(isinstance(entry.get(field), str) and entry[field].strip()
+                    for field in ("title", "description")),
+                "Missing publisher attribution: " + key)
+        metadata = {field: entry.get(field) for field in ("title", "description", "version")}
+        html_metadata = None
+    else:
+        require(not previous or previous.get("metadataProvenance", {}).get("apiMetadata") is None,
+                "Previously indexed edition missing from the publisher API: " + key)
+        metadata = html_metadata = cards.metadata(key)
+    current = version_tuple(metadata["version"])
+    if previous:
+        require(current >= version_tuple(previous["version"]),
+                "Publisher version regression: " + key)
+    return metadata, html_metadata
+
+
+def check_updates(manifest, cards, api):
+    sources = manifest["sources"]
+    require(manifest["schemaVersion"] == 1 and set(sources) == set(EDITIONS), "Invalid source manifest")
+    changed = []
+    for language, (key, _) in EDITIONS.items():
+        previous = sources[language]
+        require(previous["editionKey"] == key and previous["languageCode"] == language,
+                "Unexpected edition selection: " + key)
+        metadata, _ = publisher_metadata(cards, api, language, key, previous)
+        if version_tuple(metadata["version"]) > version_tuple(previous["version"]):
+            changed.append(key)
+    return changed
+
+
 def verse_counts():
     source = ROOT / "assets/quran/surah_list.json"
     raw = source.read_bytes()
@@ -207,9 +261,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "assets/quran/translations")
     parser.add_argument("--cache-dir", type=Path, default=Path("/tmp/salatime-official-translations"))
-    parser.add_argument("--refresh", action="store_true", help="Accept newer publisher versions and hashes")
-    parser.add_argument("--verify-only", action="store_true", help="Verify installed files without network or writes")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--refresh", action="store_true", help="Accept newer publisher versions and hashes")
+    mode.add_argument("--verify-only", action="store_true", help="Verify installed files without network or writes")
+    mode.add_argument("--check-updates", action="store_true", help="Print newer edition keys as JSON without writing")
     args = parser.parse_args()
+    if args.check_updates:
+        manifest = json.loads((args.output / "manifest.json").read_bytes())
+        api = catalogue_by_key(download(CATALOG_URL))
+        cards = PublisherCards()
+        if any(key not in api for key, _ in EDITIONS.values()):
+            cards.feed(download(HOME_URL).decode("utf-8"))
+        print(json.dumps(check_updates(manifest, cards, api)))
+        return
     counts, index_hash = verse_counts()
     if args.verify_only:
         verify_assets(args.output, counts)
@@ -231,21 +295,26 @@ def main():
     (args.cache_dir / "quranenc-api-and-terms.html").write_bytes(terms_raw)
     cards = PublisherCards()
     cards.feed(home.decode("utf-8"))
-    api = {row["key"]: row for row in json.loads(catalog_raw)["translations"]}
+    api = catalogue_by_key(catalog_raw)
     checked_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
 
     def prepare(language):
         key, publisher = EDITIONS[language]
-        metadata = cards.metadata(key)
-        if key in api:
-            require(api[key]["version"] == metadata["version"] and api[key]["language_iso_code"] == language, "Publisher metadata changed during import")
-        previous = old["sources"][language] if old and not args.refresh else None
+        previous = old["sources"][language] if old else None
+        metadata, html_metadata = publisher_metadata(cards, api, language, key, previous)
         if previous:
-            require(previous["version"] == metadata["version"], "Publisher version changed; review and run --refresh: " + key)
+            same_version = version_tuple(previous["version"]) == version_tuple(metadata["version"])
+            if args.refresh and same_version:
+                files = {f"{language}/{surah}.json": (args.output / language / f"{surah}.json").read_bytes()
+                         for surah in counts}
+                return language, previous, files
+            require(args.refresh or same_version, "Publisher version changed; review and run --refresh: " + key)
+            if same_version:
+                metadata = {**metadata, "version": previous["version"]}
         archive_url = f"https://quranenc.com/downloads/sqlite/{key}.zip"
         raw = download(archive_url)
         archive_hash = sha256(raw)
-        if previous:
+        if previous and not args.refresh:
             require(previous["archiveSha256"] == archive_hash, "Pinned publisher archive changed: " + key)
         verses, sqlite_bytes, members = read_archive(raw, key, counts)
         archive_name = f"{key}-v{metadata['version']}-{archive_hash}.zip"
@@ -260,7 +329,7 @@ def main():
             "archiveSha256": archive_hash, "sqliteSha256": sha256(sqlite_bytes),
             "archiveBytes": len(raw), "sqliteBytes": len(sqlite_bytes), "verseCount": 6236,
             "metadataProvenance": {
-                "sourceUrl": HOME_URL, "sourceSha256": sha256(home), "htmlMetadata": metadata,
+                "sourceUrl": HOME_URL, "sourceSha256": sha256(home), "htmlMetadata": html_metadata,
                 "apiUrl": CATALOG_URL, "apiMetadata": api.get(key),
                 "apiCatalogSha256": sha256(catalog_raw), "archiveMembers": members,
                 "checkedAt": checked_at,
@@ -372,7 +441,7 @@ validated before writing to the output directory; no build or publication occurs
         temporary.write_bytes((stage / "manifest.json").read_bytes())
         temporary.replace(args.output / "manifest.json")
     verify_assets(args.output, counts, manifest)
-    print("Imported and verified 10 published editions / 1140 surah files / 62360 verse records.")
+    print(f"Imported and verified {len(editions)} editions; 114 surahs and 6236 verses per edition.")
 
 
 if __name__ == "__main__":
