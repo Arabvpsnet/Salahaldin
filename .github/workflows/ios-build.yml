@@ -1,7 +1,10 @@
 name: iOS build verification
 on:
   push:
-    branches: [qa/ios-integration-43]
+    branches: [main, qa/ios-integration-43]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/ios-build.yml'
   pull_request:
     paths:
       - 'mobile/**'

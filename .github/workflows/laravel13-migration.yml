@@ -1,7 +1,7 @@
 name: Laravel 13 migration — PHP 8.4 dependency and regression tests
 on:
   push:
-    branches: [upgrade/laravel13-lab, integration/salahaldin-laravel13-quran-2026]
+    branches: [main, upgrade/laravel13-lab, integration/salahaldin-laravel13-quran-2026]
     paths:
       - 'server/composer.json'
       - 'server/composer.lock'

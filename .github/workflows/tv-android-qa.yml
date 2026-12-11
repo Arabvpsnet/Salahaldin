@@ -1,7 +1,7 @@
 name: Salahaldin TV — native Android QA APK
 on:
   push:
-    branches: [hardening/salahaldin-release-gates-2026]
+    branches: [main, hardening/salahaldin-release-gates-2026]
     paths:
       - 'tv/**'
       - '.github/workflows/tv-android-qa.yml'
